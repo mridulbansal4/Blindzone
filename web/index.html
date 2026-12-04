@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BlindZone Explorer</title>
+    <meta name="description" content="Walk around a forklift's blind area: the same engine as the BlindZone Lens for Snap SPECS, in your browser." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D view of a forklift and its blind area on the floor"></canvas>
+
+    <aside class="panel" id="panel">
+      <header class="panel__head">
+        <div>
+          <h1>BlindZone</h1>
+          <p class="sub">Where a forklift driver can't see you, painted on the floor.</p>
+        </div>
+        <button class="icon-btn" id="collapse" aria-label="Collapse panel" aria-expanded="true">–</button>
+      </header>
+
+      <div class="panel__body" id="panelBody">
+        <div class="seg" role="group" aria-label="View">
+          <button class="seg__btn is-on" id="modeOrbit" aria-pressed="true">Overview</button>
+          <button class="seg__btn" id="modeWalk" aria-pressed="false">Walk</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--primary" id="btnZone" aria-pressed="true">Hide blind area</button>
+          <button class="btn" id="btnMarked">Stand on the marked point</button>
+          <button class="btn" id="btnEyes" aria-pressed="false">Driver's eyes</button>
+          <button class="btn" id="btnLoad" aria-pressed="false">Load on forks</button>
+        </div>
+
+        <label class="slider">
+          <span>Driver eye height <b id="eyeVal">190 cm</b></span>
+          <input type="range" id="eye" min="175" max="205" step="1" value="190" />
+        </label>
+
+        <ul class="legend" aria-label="Legend and areas">
+          <li><i class="sw sw--red"></i><span>Standing adult hidden</span><b id="aRed">–</b></li>
+          <li><i class="sw sw--amber"></i><span>Crouching worker hidden</span><b id="aAmber">–</b></li>
+          <li><i class="sw sw--yellow"></i><span>Only the floor hidden</span><b id="aFloor">–</b></li>
+        </ul>
+        <p class="delta" id="delta" hidden></p>
+
+        <p class="hint" id="hint">Drag to orbit, scroll or pinch to zoom.</p>
+
+        <footer class="foot">
+          <p>A companion to the <b>BlindZone Lens for Snap SPECS</b>, running the <em>same</em> engine: sight lines from the driver's eye to every 10 cm floor cell at NIOSH's three target heights (floor, 0.9 m, 1.5 m).</p>
+          <p class="warn">A training aid. It never says a spot is safe.</p>
+        </footer>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <b id="toastHead"></b>
+      <span id="toastWhere"></span>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

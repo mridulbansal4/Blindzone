@@ -14,6 +14,7 @@ Built for Devpost × Snap **Learn AR with SPECS** (Round 2). Planned with the De
 | Top view of the computed zone, as text | `npx vite-node scripts/print-zone.ts` (add `--load` or `--eye=1.75`) |
 | LEAF results per done criterion, build decisions, known gaps | [`docs/build-report.md`](docs/build-report.md) |
 | Preview screenshots | [`docs/screens/`](docs/screens) |
+| Try it in a browser (same engine, three.js) | [`web/`](web): `cd web && npm install && npm run dev` |
 
 ## The problem
 Forklifts kill 74 to 94 US workers a year (BLS, fatal occupational injuries involving forklifts) and seriously injure thousands more, many of them pedestrians the driver never saw. New warehouse workers get told "stay out of the blind spot". Nobody shows them where it is. NIOSH's manual method for mapping a vehicle's blind area takes a team, a light or a sight line at the driver's eye position, and a tape measure, and it produces a top-down diagram the worker still has to imagine on the real machine.

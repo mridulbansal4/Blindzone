@@ -1,0 +1,19 @@
+{
+  "name": "blindzone-web",
+  "private": true,
+  "description": "BlindZone web explorer: the same blind-area engine as the Lens, in the browser.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}

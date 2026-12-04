@@ -41,3 +41,6 @@ leaf_plugin_settings.json
 node_modules/
 coverage/
 .serena/cache/
+
+# Web explorer build output
+web/dist/
