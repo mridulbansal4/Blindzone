@@ -10,7 +10,7 @@ Built for Devpost × Snap **Learn AR with SPECS** (Round 2). Planned with the De
 | The plan, written before any Lens code | [`devpost/design-brief.md`](devpost/design-brief.md) and the git history: the brief is committed before the first code commit |
 | The engine (pure TypeScript, no Lens APIs) | [`Assets/Scripts/core/`](Assets/Scripts/core) |
 | Evidence the engine is right | [`tests/`](tests): `npm install && npm test` runs 37 unit tests, including closed-form shadow checks |
-| The Lens (scene, components, LEAF scenarios) | [`Assets/`](Assets) and the Lens Studio project `hihi.esproj` |
+| The Lens (scene, components, LEAF scenarios) | [`Assets/`](Assets) and the Lens Studio project `BlindZone.esproj` |
 | Top view of the computed zone, as text | `npx vite-node scripts/print-zone.ts` (add `--load` or `--eye=1.75`) |
 
 ## The problem
@@ -55,7 +55,7 @@ For an eye at height *H* and a wall of height *h* whose far face is *d* away, a 
 - BLS, Fatal occupational injuries involving forklifts: https://www.bls.gov/iif/factsheets/fatal-occupational-injuries-forklifts-2017.htm
 
 ## Run it
-1. Open `hihi.esproj` in Lens Studio 5.23.2 (or later 5.2x with the same packages). Set the Preview device to SPECS.
+1. Open `BlindZone.esproj` in Lens Studio 5.23.2 (or later 5.2x with the same packages). Set the Preview device to SPECS.
 2. In Interactive Preview: WASD to walk, right-drag to look, click to pinch.
 3. Engine tests: `npm install`, then `npm test`.
 
