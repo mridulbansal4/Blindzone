@@ -30,7 +30,7 @@ Ravi, on his second day in a warehouse, walks past the front of a parked forklif
 - Show blind area: pinch the button on the control card (toggles the zone on and off).
 - Driver's eyes: pinch the button to swap to the driver's eye point; pinch it again ("Back to my spot") to return to where you stood.
 - Reset: pinch to hide the zone and return to the start point.
-- Stretch: pinch **Load on forks** to put a 1.2 m × 1.0 m pallet load (1.6 m tall overall, default) on the lowered forks; the zone recomputes. Stretch 2: drag the driver-height slider.
+- Stretch: pinch **Load on forks** to put a 1.2 m × 1.0 m pallet load (1.8 m tall overall, default: a load that blocks the forward view) on the lowered forks; the zone recomputes. Stretch 2: drag the driver-height slider.
 - Targets are big and highlight when aimed at.
 - Voice: none.
 
