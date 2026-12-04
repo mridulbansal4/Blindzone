@@ -29,6 +29,7 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     camera: false
+    dimOpacity: false
     distanceCm: false
     dropCm: false
     eyesButton: false
@@ -37,6 +38,7 @@
     heightLabel: false
     heightSlider: false
     lateralCm: false
+    litWithinDeg: false
     loadButton: false
     loadLabel: false
     resetButton: false
@@ -67,6 +69,8 @@
       dropCm: !<float> 25.000000
       lateralCm: !<float> -20.000000
       followSlackCm: !<float> 20.000000
+      litWithinDeg: !<float> 22.000000
+      dimOpacity: 0.350000
   ScriptTypes:
     -
       {}
@@ -86,3 +90,5 @@
     - '// @input float dropCm = 25 {"hint":"Drop below eye level, cm"}'
     - '// @input float lateralCm = -12 {"hint":"Sideways offset, cm (negative = left), so the card never covers the floor straight ahead"}'
     - '// @input float followSlackCm = 20 {"hint":"Card re-centres when it drifts this far from its target, cm"}'
+    - '// @input float litWithinDeg = 22 {"hint":"Card is fully lit when the gaze is within this many degrees of it"}'
+    - '// @input float dimOpacity = 0.35 {"hint":"Opacity while the user is not looking at the card"}'

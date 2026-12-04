@@ -35,6 +35,9 @@ export interface BlindZoneState {
   markedPointZ: number
   lastComputeMs: number
   testPositionActive: boolean
+  /** Control card opacity: 1 while the user looks at it, dimmed otherwise. */
+  cardOpacity: number
+  cardLookedAt: boolean
 }
 
 /**
@@ -211,6 +214,8 @@ export class BlindZoneController extends BaseScriptComponent {
       markedPointZ: this.marked.z,
       lastComputeMs: this.lastComputeMs,
       testPositionActive: w.testPositionActive,
+      cardOpacity: this.card ? Math.round(this.card.getOpacity() * 100) / 100 : 1,
+      cardLookedAt: this.card ? this.card.isLookedAt() : false,
     }
   }
 

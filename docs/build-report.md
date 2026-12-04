@@ -14,6 +14,7 @@ Each scenario lives in `Assets/Scripts/Tests/` and asserts on `BlindZoneControll
 | DC4_Reset | 4 | PASSED | Zone hidden, out of the driver's seat, label hidden, user back on the start point (under 5 cm away). |
 | DC5_Load | 5 (stretch) | PASSED | Load box on the forks. Red area 18.1 → 24.3 m², shown on the card. |
 | DC6_Height | 6 (stretch) | PASSED | The UI Kit slider moved 175 → 205 cm changes the zone: yellow 10.5 → 5.5 m², red 18.1 → 17.3 m². |
+| DC7_CardDims | "When things show" (card) | PASSED | Card dimmed to 0.35 while the gaze is level ahead. Fully lit (1.0) when the gaze is within 22° of it. Dims again when you look away. |
 
 `SHOT_*` scenarios are not tests. They only put the Lens into a state for the screenshots in `docs/screens/`.
 
@@ -24,6 +25,7 @@ Each scenario lives in `Assets/Scripts/Tests/` and asserts on `BlindZoneControll
 3. `03-drivers-eyes.png`: the driver's eye point. The red strips on the floor run exactly behind the lift cylinder and the guard post.
 4. `04-load-on-forks.png`: the pallet load blocks the forward view, and a red wedge opens up ahead.
 5. `05-control-card.png`: the control card with live labels, the red m² before and after, and the height slider.
+6. `06-card-lit.png`: looking down at the card, so it is fully lit. Looking level ahead it sits below the SPECS field of view at 35% opacity.
 
 ## How it maps to the code
 
@@ -31,6 +33,7 @@ Each scenario lives in `Assets/Scripts/Tests/` and asserts on `BlindZoneControll
 - `ForkliftStandIn` re-applies every part's box from `forkliftParts()` on start. What you see is exactly what the ray caster tests against.
 - `BlindZoneController`: `computeBlindGrid` writes 1 pixel per 10 cm cell into one 120×120 procedural texture (nearest filtering, alpha blend). The texture is drawn on a single quad 0.5 cm above the floor.
 - `WalkInMonitor`: each frame it maps the camera into the forklift frame, then calls `levelAt`, `shouldChime` and `labelFor`. It runs the spatial, LowLatency chime and has the `setTestPosition` hook for LEAF.
+- `ControlCard`: lazy follow, plus dimming. Every UI Kit visual and Text on the card fades to 35% unless the gaze is within 22° of the card (about a 0.2 s fade).
 - `DriversEyes`: moves and turns `WorldRoot`, because a device-tracked camera can't be moved. Reset re-anchors the world so the user is back on the start point.
 
 ## Decisions made without the owner (overnight)
@@ -42,7 +45,6 @@ Each scenario lives in `Assets/Scripts/Tests/` and asserts on `BlindZoneControll
 
 ## Not built or faked
 
-- The card's "dimmed until you look down" behaviour is not built. The card is always fully lit.
 - The chime plays at the user's feet, not from "the nearest red edge".
 - The SIK `PreviewInteractTool` (MCP hand simulation) timed out in this Lens Studio version. Interaction is verified through LEAF's SIK interactor instead.
 - No mirrors and no edge arrows (both out of scope in the brief).

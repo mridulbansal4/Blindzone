@@ -1,12 +1,19 @@
 import { BaseButton } from "SpectaclesUIKit.lspkg/Scripts/Components/Button/BaseButton"
 import { Slider } from "SpectaclesUIKit.lspkg/Scripts/Components/Slider/Slider"
+import { RoundedRectangle } from "SpectaclesUIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
+
+/** Anything UI Kit lets us fade (buttons, the backplate shape, slider visuals). */
+interface Fadeable {
+  opacity: number
+}
 
 /**
  * The small control card: big UI Kit buttons (Show blind area, Driver's eyes, Reset,
  * stretch: Load on forks) plus a driver-height slider and a status line.
  *
  * It lazily follows the user so it stays ~55 cm ahead and 25 cm below eye level, facing
- * them. (The brief's "dimmed until you look down" is not built.) It knows nothing about the blind
+ * them, and is dimmed until the user looks down toward it (gaze within `litWithinDeg` of the
+ * card), so it stays out of the way while they look at the floor. It knows nothing about the blind
  * area: the controller assigns the on*Pressed callbacks and pushes labels/status back in.
  */
 @component
@@ -65,6 +72,14 @@ export class ControlCard extends BaseScriptComponent {
   @hint("Card re-centres when it drifts this far from its target, cm")
   followSlackCm: number = 20
 
+  @input
+  @hint("Card is fully lit when the gaze is within this many degrees of it")
+  litWithinDeg: number = 22
+
+  @input
+  @hint("Opacity while the user is not looking at the card")
+  dimOpacity: number = 0.35
+
   onShowPressed: () => void = () => {}
   onEyesPressed: () => void = () => {}
   onResetPressed: () => void = () => {}
@@ -73,10 +88,43 @@ export class ControlCard extends BaseScriptComponent {
 
   private following = false
   private placed = false
+  private opacity = 1
+  private fadeables: Fadeable[] = []
+  private texts: { text: Text; base: vec4 }[] = []
+  private testGaze: vec3 | null = null
+  private frames = 0
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.wire())
-    this.createEvent("UpdateEvent").bind(() => this.follow())
+    this.createEvent("UpdateEvent").bind(() => {
+      this.follow()
+      this.updateDimming()
+    })
+  }
+
+  /** Current card opacity (1 = lit, dimOpacity = dimmed). */
+  getOpacity(): number {
+    return this.opacity
+  }
+
+  /** How many UI Kit visuals and Texts the dimming drives (for LEAF). */
+  getFadeableCount(): number {
+    return this.fadeables.length + this.texts.length
+  }
+
+  /** True while the user's gaze is on the card. */
+  isLookedAt(): boolean {
+    return this.gazeAngleDeg() <= this.litWithinDeg
+  }
+
+  /** LEAF hook: pretend the gaze points along this world direction (null = use the camera). */
+  setTestGaze(dir: vec3 | null): void {
+    this.testGaze = dir ? dir.normalize() : null
+  }
+
+  /** World direction from the camera to the card's centre. */
+  directionToCard(): vec3 {
+    return this.sceneObject.getTransform().getWorldPosition().sub(this.camera.getTransform().getWorldPosition()).normalize()
   }
 
   // Buttons and LEAF both go through these, so a test exercises the same path as a pinch.
@@ -110,6 +158,63 @@ export class ControlCard extends BaseScriptComponent {
 
   setStatus(s: string): void {
     if (this.statusText) this.statusText.text = s
+  }
+
+  private gazeAngleDeg(): number {
+    if (!this.camera) return 180
+    const gaze = this.testGaze ? this.testGaze : this.camera.getTransform().getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
+    const d = Math.max(-1, Math.min(1, gaze.normalize().dot(this.directionToCard())))
+    return (Math.acos(d) * 180) / Math.PI
+  }
+
+  /** Fade towards lit or dim (about 0.2 s), applying the opacity to every UI Kit visual and Text. */
+  private updateDimming(): void {
+    // UI Kit builds its visuals during its own OnStart; collect them once every element has started.
+    if (this.frames < 3) {
+      if (++this.frames === 3) this.collectFadeables()
+      return
+    }
+    const target = this.isLookedAt() ? 1 : this.dimOpacity
+    if (Math.abs(target - this.opacity) < 0.005) {
+      if (this.opacity === target) return
+      this.opacity = target
+    } else {
+      this.opacity += (target - this.opacity) * Math.min(1, getDeltaTime() * 10)
+    }
+    this.applyOpacity(this.opacity)
+  }
+
+  private applyOpacity(a: number): void {
+    for (let i = 0; i < this.fadeables.length; i++) this.fadeables[i].opacity = a
+    for (let i = 0; i < this.texts.length; i++) {
+      const t = this.texts[i]
+      // Additive display: dimming means darker as well as more transparent.
+      t.text.textFill.color = new vec4(t.base.x * a, t.base.y * a, t.base.z * a, t.base.w * a)
+    }
+  }
+
+  /** Collect every Text and fadeable UI Kit visual under the card (after UI Kit has built its visuals). */
+  private collectFadeables(): void {
+    this.fadeables = []
+    this.texts = []
+    const add = (f: any) => {
+      if (f && typeof f.opacity === "number") this.fadeables.push(f as Fadeable)
+    }
+    const walk = (so: SceneObject) => {
+      const texts = so.getComponents("Component.Text") as Text[]
+      for (let i = 0; i < texts.length; i++) this.texts.push({ text: texts[i], base: texts[i].textFill.color })
+      const rects = so.getComponents(RoundedRectangle.getTypeName()) as RoundedRectangle[]
+      for (let i = 0; i < rects.length; i++) add(rects[i])
+      for (let i = 0; i < so.getChildrenCount(); i++) walk(so.getChild(i))
+    }
+    walk(this.sceneObject)
+    const buttons = [this.showButton, this.eyesButton, this.resetButton, this.loadButton]
+    for (let i = 0; i < buttons.length; i++) add(buttons[i])
+    if (this.heightSlider) {
+      add(this.heightSlider.visual)
+      add(this.heightSlider.knobVisual)
+      add(this.heightSlider.trackFillVisual)
+    }
   }
 
   private wire(): void {

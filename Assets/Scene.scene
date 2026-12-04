@@ -5470,6 +5470,8 @@
     distanceCm: true
     dropCm: true
     followSlackCm: true
+    litWithinDeg: true
+    dimOpacity: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -5489,6 +5491,8 @@
       dropCm: !<float> 25.000000
       lateralCm: !<float> -12.000000
       followSlackCm: !<float> 20.000000
+      litWithinDeg: !<float> 22.000000
+      dimOpacity: 0.350000
   ScriptTypes:
     "":
       {}
