@@ -4,62 +4,107 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>BlindZone Explorer</title>
-    <meta name="description" content="Walk around a forklift's blind area: the same engine as the BlindZone Lens for Snap SPECS, in your browser." />
+    <meta name="description" content="Stand where a forklift driver can't see you. The same blind-area engine as the BlindZone Lens for Snap SPECS, in your browser." />
+    <meta name="theme-color" content="#121212" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <canvas id="scene" aria-label="3D view of a forklift and its blind area on the floor"></canvas>
+    <canvas id="scene" aria-label="3D view of a forklift in a warehouse with its blind area painted on the floor"></canvas>
 
-    <aside class="panel" id="panel">
-      <header class="panel__head">
-        <div>
-          <h1>BlindZone</h1>
-          <p class="sub">Where a forklift driver can't see you, painted on the floor.</p>
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand"><span class="brand__dot" aria-hidden="true"></span>BlindZone <span class="brand__tag">Explorer</span></div>
+      <div class="topbar__actions">
+        <button class="pill pill--ghost" id="openTour">Tour</button>
+        <button class="pill pill--ghost" id="openHelp" aria-label="How to move">?</button>
+      </div>
+    </header>
+
+    <!-- Landing -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <div class="hero__card">
+        <p class="eyebrow">A Lens for Snap SPECS · web explorer</p>
+        <h1 id="heroTitle">Stand where the driver<br />can't see you.</h1>
+        <p class="hero__lead">Forklifts hide people in strips that fan out from the mast. Walk into them, then sit in the driver's seat and see why.</p>
+        <div class="hero__ctas">
+          <button class="pill pill--primary pill--lg" id="startTour">Start the 60-second tour</button>
+          <button class="pill pill--outline pill--lg" id="explore">Explore freely</button>
         </div>
-        <button class="icon-btn" id="collapse" aria-label="Collapse panel" aria-expanded="true">–</button>
-      </header>
+        <ul class="hero__facts">
+          <li><b>Same engine</b> as the Lens</li>
+          <li><b>37</b> unit tests</li>
+          <li><b>7</b> LEAF scenarios pass</li>
+        </ul>
+      </div>
+    </section>
 
-      <div class="panel__body" id="panelBody">
+    <!-- Guided tour -->
+    <section class="tour" id="tour" hidden aria-live="polite">
+      <div class="tour__dots" id="tourDots" aria-hidden="true"></div>
+      <p class="tour__step" id="tourStep"></p>
+      <h2 id="tourTitle"></h2>
+      <p class="tour__body" id="tourBody"></p>
+      <div class="tour__nav">
+        <button class="pill pill--dark" id="tourBack">Back</button>
+        <button class="pill pill--ghost" id="tourSkip">Skip</button>
+        <button class="pill pill--primary" id="tourNext">Next</button>
+      </div>
+    </section>
+
+    <!-- Free-explore panel -->
+    <aside class="panel" id="panel" hidden>
+      <header class="panel__head">
+        <h2>Controls</h2>
+        <button class="circle" id="collapse" aria-label="Collapse panel" aria-expanded="true">–</button>
+      </header>
+      <div class="panel__body">
         <div class="seg" role="group" aria-label="View">
           <button class="seg__btn is-on" id="modeOrbit" aria-pressed="true">Overview</button>
           <button class="seg__btn" id="modeWalk" aria-pressed="false">Walk</button>
         </div>
-
         <div class="actions">
-          <button class="btn btn--primary" id="btnZone" aria-pressed="true">Hide blind area</button>
-          <button class="btn" id="btnMarked">Stand on the marked point</button>
-          <button class="btn" id="btnEyes" aria-pressed="false">Driver's eyes</button>
-          <button class="btn" id="btnLoad" aria-pressed="false">Load on forks</button>
+          <button class="pill pill--toggle" id="btnZone" aria-pressed="true"><span class="dot"></span>Blind area</button>
+          <button class="pill pill--toggle" id="btnEyes" aria-pressed="false"><span class="dot"></span>Driver's eyes</button>
+          <button class="pill pill--toggle" id="btnLoad" aria-pressed="false"><span class="dot"></span>Load on forks</button>
+          <button class="pill pill--dark" id="btnMarked">Stand on the marked point</button>
         </div>
-
         <label class="slider">
           <span>Driver eye height <b id="eyeVal">190 cm</b></span>
           <input type="range" id="eye" min="175" max="205" step="1" value="190" />
         </label>
-
         <ul class="legend" aria-label="Legend and areas">
           <li><i class="sw sw--red"></i><span>Standing adult hidden</span><b id="aRed">–</b></li>
           <li><i class="sw sw--amber"></i><span>Crouching worker hidden</span><b id="aAmber">–</b></li>
           <li><i class="sw sw--yellow"></i><span>Only the floor hidden</span><b id="aFloor">–</b></li>
         </ul>
         <p class="delta" id="delta" hidden></p>
-
-        <p class="hint" id="hint">Drag to orbit, scroll or pinch to zoom.</p>
-
-        <footer class="foot">
-          <p>A companion to the <b>BlindZone Lens for Snap SPECS</b>, running the <em>same</em> engine: sight lines from the driver's eye to every 10 cm floor cell at NIOSH's three target heights (floor, 0.9 m, 1.5 m).</p>
-          <p class="warn">A training aid. It never says a spot is safe.</p>
-        </footer>
+        <p class="hint" id="hint"></p>
+        <p class="fine">Same engine as the Lens: sight lines from the driver's eye to every 10 cm floor cell, at NIOSH's three target heights. <b>A training aid. It never says a spot is safe.</b></p>
       </div>
     </aside>
 
+    <!-- Walk-in label -->
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>
-      <b id="toastHead"></b>
-      <span id="toastWhere"></span>
+      <span class="toast__icon" aria-hidden="true">!</span>
+      <div><b id="toastHead"></b><span id="toastWhere"></span></div>
     </div>
+
+    <!-- Touch joystick (walk mode on touch screens) -->
+    <div class="joy" id="joy" hidden aria-hidden="true"><div class="joy__nub" id="joyNub"></div></div>
+
+    <!-- Help -->
+    <dialog class="help" id="help">
+      <h2>Moving around</h2>
+      <ul>
+        <li><b>Overview:</b> drag to orbit, scroll or pinch to zoom.</li>
+        <li><b>Walk:</b> W A S D or arrow keys, drag to look, click the floor to walk there. On a phone, use the stick.</li>
+        <li><b>Driver's eyes:</b> drag to look around from the seat.</li>
+      </ul>
+      <form method="dialog"><button class="pill pill--primary">Got it</button></form>
+    </dialog>
 
     <script type="module" src="./src/main.ts"></script>
   </body>

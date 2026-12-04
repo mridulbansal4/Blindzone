@@ -2,9 +2,11 @@
 
 A browser companion to the BlindZone Lens. It runs the **same engine**: `src/main.ts` imports `computeBlindGrid`, `levelAt`, `headlineFor`, `whereRelative`, `shouldChime` and the forklift's boxes straight from [`../Assets/Scripts/core/`](../Assets/Scripts/core). Nothing about the blind area is re-implemented here, so the numbers match the Lens and the unit tests: red 18.1 m² by default, 24.3 m² with the load, and a yellow band of 10.5 → 5.5 m² from a 175 to a 205 cm eye height.
 
+It opens on a landing page with a **60-second guided tour** (the forklift → its blind area → walk into the red → the driver's seat → add a load → your turn), then free exploring. Everything you see is drawn in code: the concrete floor with saw-cut joints, tyre scuffs and painted walkway, the forklift's paint, hazard chevrons and capacity decal, pallets and cardboard, corrugated walls. No image files, no licences to track.
+
 What you can do:
 - **Overview**: orbit the forklift stand-in and see the blind area on the floor (red = a standing adult is hidden, amber = a crouching worker, yellow = only the floor).
-- **Walk**: WASD or arrow keys, drag to look, or click the floor to walk there. Step into red or amber and you get the chime and the same floor label as the Lens.
+- **Walk**: WASD or arrow keys, drag to look, or click the floor to walk there (on phones, a thumb stick). Step into red or amber and you get the chime and the same floor label as the Lens.
 - **Stand on the marked point**: the "stand here" ring 3 m beyond the fork tips.
 - **Driver's eyes**: sit at the driver's eye point and see why the strips are there.
 - **Load on forks** and **driver eye height** (175–205 cm) recompute the zone.

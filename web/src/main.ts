@@ -9,13 +9,28 @@ import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 import { BlindGrid, areaOfLevel, computeBlindGrid, levelAt, redStripCenterAt } from "../../Assets/Scripts/core/blindGrid"
 import { headlineFor, shouldChime, whereRelative } from "../../Assets/Scripts/core/describe"
-import { DEFAULT_GRID, FORKLIFT, MARKED_POINT_Z, eyePoint, forkliftParts, forkliftScene, loadBox } from "../../Assets/Scripts/core/forklift"
-import { AABB, ZONE_AMBER, ZONE_CLEAR, ZONE_FLOOR, ZONE_OCCUPIED, ZONE_RED } from "../../Assets/Scripts/core/types"
+import { DEFAULT_GRID, FORKLIFT, MARKED_POINT_Z, eyePoint, forkliftScene } from "../../Assets/Scripts/core/forklift"
+import { ZONE_AMBER, ZONE_CLEAR, ZONE_FLOOR, ZONE_OCCUPIED, ZONE_RED } from "../../Assets/Scripts/core/types"
+import { buildWorld } from "./world"
 
 // ---------- DOM ----------
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const canvas = $<HTMLCanvasElement>("scene")
 const ui = {
+  hero: $("hero"),
+  startTour: $<HTMLButtonElement>("startTour"),
+  explore: $<HTMLButtonElement>("explore"),
+  openTour: $<HTMLButtonElement>("openTour"),
+  openHelp: $<HTMLButtonElement>("openHelp"),
+  help: $<HTMLDialogElement>("help"),
+  tour: $("tour"),
+  tourDots: $("tourDots"),
+  tourStep: $("tourStep"),
+  tourTitle: $("tourTitle"),
+  tourBody: $("tourBody"),
+  tourBack: $<HTMLButtonElement>("tourBack"),
+  tourNext: $<HTMLButtonElement>("tourNext"),
+  tourSkip: $<HTMLButtonElement>("tourSkip"),
   panel: $("panel"),
   collapse: $<HTMLButtonElement>("collapse"),
   modeOrbit: $<HTMLButtonElement>("modeOrbit"),
@@ -34,11 +49,17 @@ const ui = {
   toast: $("toast"),
   toastHead: $("toastHead"),
   toastWhere: $("toastWhere"),
+  joy: $("joy"),
+  joyNub: $("joyNub"),
 }
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+const touch = window.matchMedia("(pointer: coarse)").matches
 
 // ---------- state ----------
 const WALK_EYE = 1.6 // m, a standing adult
+type Phase = "hero" | "tour" | "explore"
 const state = {
+  phase: "hero" as Phase,
   zoneOn: true,
   loadOn: false,
   eyeHeight: FORKLIFT.eyeHeightDefault,
@@ -49,178 +70,57 @@ const state = {
   prevLevel: ZONE_CLEAR,
 }
 let grid: BlindGrid = computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load: false }), DEFAULT_GRID)
+const marked = redStripCenterAt(grid, MARKED_POINT_Z) ?? { x: 0.6, z: MARKED_POINT_Z }
 
-// ---------- renderer / scene ----------
+// ---------- renderer, camera, world ----------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x0e1013)
-scene.fog = new THREE.Fog(0x0e1013, 18, 40)
-
-const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 200)
-camera.position.set(-8.5, 8, -5.5)
+const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200)
 const orbit = new OrbitControls(camera, canvas)
-orbit.target.set(0.4, 0, 2.2)
 orbit.enableDamping = true
-orbit.maxPolarAngle = Math.PI * 0.48
-orbit.minDistance = 3
-orbit.maxDistance = 25
+orbit.maxPolarAngle = Math.PI * 0.47
+orbit.minDistance = 2.5
+orbit.maxDistance = 22
+orbit.autoRotateSpeed = 0.6
+const world = buildWorld(scene, renderer)
+world.setMarked(marked.x, marked.z)
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x30343c, 1.4))
-const sun = new THREE.DirectionalLight(0xffffff, 1.8)
-sun.position.set(4, 10, -6)
-scene.add(sun)
-
-// Floor + grid
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2),
-  new THREE.MeshStandardMaterial({ color: 0x1c1f25, roughness: 1 }),
-)
-scene.add(floor)
-const gridHelper = new THREE.GridHelper(40, 40, 0x2c313a, 0x23272e)
-gridHelper.position.y = 0.002
-scene.add(gridHelper)
-
-// ---------- forklift stand-in: the engine's own boxes ----------
-const partColour: Record<string, number> = {
-  counterweight: 0xffd23f,
-  body: 0xffd23f,
-  seatBack: 0x8c939c,
-  palletLoad: 0xd9b27c,
+// Camera poses (engine frame).
+const POSE = {
+  hero: { pos: new THREE.Vector3(-7.5, 6.5, -6.5), target: new THREE.Vector3(0.3, 0.6, 1.6) },
+  truck: { pos: new THREE.Vector3(-4.6, 2.9, -4.0), target: new THREE.Vector3(0, 1.0, 0.3) },
+  zone: { pos: new THREE.Vector3(-8.2, 9.2, -3.2), target: new THREE.Vector3(0.3, 0, 2.6) },
+  load: { pos: new THREE.Vector3(-6.2, 6.6, -0.2), target: new THREE.Vector3(0, 0.3, 3.4) },
 }
-function boxMesh(b: AABB, colour: number): THREE.Mesh {
-  const size = new THREE.Vector3(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(size.x, size.y, size.z),
-    new THREE.MeshStandardMaterial({ color: colour, roughness: 0.7, metalness: 0.05 }),
-  )
-  m.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2)
-  return m
-}
-const truck = new THREE.Group()
-for (const p of forkliftParts()) {
-  const c = partColour[p.name] ?? (p.name.startsWith("guard") ? 0xb3bcc8 : 0xd5d9df)
-  truck.add(boxMesh(p, c))
-}
-scene.add(truck)
-const loadMesh = boxMesh(loadBox(), partColour.palletLoad)
-loadMesh.visible = false
-scene.add(loadMesh)
+camera.position.copy(POSE.hero.pos)
+orbit.target.copy(POSE.hero.target)
 
-// Two pallet racks behind the truck, same layout as the Lens scene (context only; not occluders).
-function rack(cx: number, cz: number) {
-  const g = new THREE.Group()
-  const upr = new THREE.MeshStandardMaterial({ color: 0x6fa8ff })
-  const beam = new THREE.MeshStandardMaterial({ color: 0xff8a33 })
-  for (const [dx, dz] of [[-0.51, -1.31], [0.51, -1.31], [-0.51, 1.31], [0.51, 1.31]]) {
-    const u = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3, 0.08), upr)
-    u.position.set(dx, 1.5, dz)
-    g.add(u)
+type Fly = { fromPos: THREE.Vector3; fromT: THREE.Vector3; toPos: THREE.Vector3; toT: THREE.Vector3; t: number; dur: number }
+let fly: Fly | null = null
+function flyTo(p: { pos: THREE.Vector3; target: THREE.Vector3 }, dur = 1.3) {
+  if (reducedMotion) {
+    camera.position.copy(p.pos)
+    orbit.target.copy(p.target)
+    fly = null
+    return
   }
-  for (const h of [0.15, 1.5, 2.8]) {
-    for (const dx of [-0.51, 0.51]) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 2.54), beam)
-      b.position.set(dx, h, 0)
-      g.add(b)
-    }
-  }
-  g.position.set(cx, 0, cz)
-  scene.add(g)
-}
-rack(4.6, -1.8)
-rack(4.6, 1.3)
-
-// Floating label, like the Lens.
-function textSprite(text: string, worldHeight: number): THREE.Sprite {
-  const c = document.createElement("canvas")
-  const ctx = c.getContext("2d")!
-  const font = "700 64px 'Atkinson Hyperlegible', system-ui, sans-serif"
-  ctx.font = font
-  const w = Math.ceil(ctx.measureText(text).width) + 48
-  c.width = w
-  c.height = 96
-  ctx.font = font
-  ctx.fillStyle = "rgba(14,16,19,0.75)"
-  ctx.beginPath()
-  ctx.roundRect(0, 0, w, 96, 24)
-  ctx.fill()
-  ctx.fillStyle = "#eef0f3"
-  ctx.textBaseline = "middle"
-  ctx.fillText(text, 24, 50)
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }))
-  s.scale.set((worldHeight * w) / 96, worldHeight, 1)
-  return s
-}
-const truckLabel = textSprite("Forklift (stand-in)", 0.28)
-truckLabel.position.set(0, 2.65, 0)
-scene.add(truckLabel)
-
-// ---------- the blind area: one floor plane, one pixel per 10 cm cell ----------
-const N = grid.nx
-const zoneData = new Uint8Array(N * N * 4)
-const zoneTex = new THREE.DataTexture(zoneData, N, N, THREE.RGBAFormat)
-zoneTex.magFilter = THREE.NearestFilter
-zoneTex.minFilter = THREE.NearestFilter
-zoneTex.colorSpace = THREE.SRGBColorSpace
-const zone = new THREE.Mesh(
-  new THREE.PlaneGeometry(DEFAULT_GRID.sizeX, DEFAULT_GRID.sizeZ).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ map: zoneTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
-)
-zone.position.set(DEFAULT_GRID.centerX, 0.012, DEFAULT_GRID.centerZ)
-scene.add(zone)
-
-const COLOURS: Record<number, [number, number, number, number]> = {
-  [ZONE_RED]: [255, 59, 47, 200],
-  [ZONE_AMBER]: [255, 162, 26, 190],
-  [ZONE_FLOOR]: [201, 185, 58, 130],
-}
-function paintZone() {
-  // After rotateX(-90°) the plane's v axis runs toward -z, so texture row r holds grid row nz-1-r.
-  for (let r = 0; r < N; r++) {
-    const iz = N - 1 - r
-    for (let ix = 0; ix < N; ix++) {
-      const c = COLOURS[grid.levels[iz * grid.nx + ix]]
-      const o = (r * N + ix) * 4
-      zoneData[o] = c ? c[0] : 0
-      zoneData[o + 1] = c ? c[1] : 0
-      zoneData[o + 2] = c ? c[2] : 0
-      zoneData[o + 3] = c ? c[3] : 0
-    }
-  }
-  zoneTex.needsUpdate = true
+  fly = { fromPos: camera.position.clone(), fromT: orbit.target.clone(), toPos: p.pos.clone(), toT: p.target.clone(), t: 0, dur }
 }
 
-// Marked "stand here" point: middle of the red mast strip 3 m beyond the fork tips (as in the Lens).
-const marked = redStripCenterAt(grid, MARKED_POINT_Z) ?? { x: 0.6, z: MARKED_POINT_Z }
-const ring = new THREE.Mesh(
-  new THREE.RingGeometry(0.2, 0.25, 48).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 0x8cf3ff, side: THREE.DoubleSide }),
-)
-ring.position.set(marked.x, 0.02, marked.z)
-scene.add(ring)
-
-// "You": a simple figure for the overview.
-const you = new THREE.Group()
-const youMat = new THREE.MeshStandardMaterial({ color: 0x8cf3ff, roughness: 0.6 })
-const youBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.1, 4, 12), youMat)
-youBody.position.y = 0.75
-const youHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), youMat)
-youHead.position.y = 1.55
-you.add(youBody, youHead)
-scene.add(you)
-
-// ---------- recompute (same call the Lens makes) ----------
+// ---------- engine ----------
 function recompute() {
   grid = computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load: state.loadOn }), DEFAULT_GRID)
-  paintZone()
+  world.paintZone(grid)
   ui.aRed.textContent = areaOfLevel(grid, ZONE_RED).toFixed(1) + " m²"
   ui.aAmber.textContent = areaOfLevel(grid, ZONE_AMBER).toFixed(1) + " m²"
   ui.aFloor.textContent = areaOfLevel(grid, ZONE_FLOOR).toFixed(1) + " m²"
 }
+function redWith(load: boolean): number {
+  return areaOfLevel(computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load }), DEFAULT_GRID), ZONE_RED)
+}
 
-// ---------- chime (WebAudio, two soft bells: E6 then C6) ----------
+// ---------- chime (WebAudio: two soft bells, E6 then C6, like the Lens) ----------
 let audio: AudioContext | null = null
 function chime() {
   try {
@@ -232,11 +132,11 @@ function chime() {
       o.type = "sine"
       o.frequency.value = f
       g.gain.setValueAtTime(0.0001, t0 + dt)
-      g.gain.exponentialRampToValueAtTime(0.25, t0 + dt + 0.01)
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.55)
+      g.gain.exponentialRampToValueAtTime(0.22, t0 + dt + 0.01)
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.6)
       o.connect(g).connect(audio.destination)
       o.start(t0 + dt)
-      o.stop(t0 + dt + 0.6)
+      o.stop(t0 + dt + 0.65)
     }
   } catch {
     /* audio is optional */
@@ -244,52 +144,204 @@ function chime() {
 }
 
 // ---------- modes ----------
+const driverLook = { yaw: Math.PI, pitch: -0.22 }
+let savedOrbit: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null
+let savedMode: "orbit" | "walk" = "orbit"
+let walkTarget: { x: number; z: number } | null = null
+
 function setMode(m: "orbit" | "walk") {
-  state.mode = m
   if (state.driver) exitDriver()
+  state.mode = m
   ui.modeOrbit.classList.toggle("is-on", m === "orbit")
   ui.modeWalk.classList.toggle("is-on", m === "walk")
   ui.modeOrbit.setAttribute("aria-pressed", String(m === "orbit"))
   ui.modeWalk.setAttribute("aria-pressed", String(m === "walk"))
-  orbit.enabled = m === "orbit"
-  you.visible = m === "orbit"
-  updateHint()
+  orbit.enabled = m === "orbit" && state.phase === "explore"
+  if (m === "walk" && touch && window.innerWidth <= 640) setCollapsed(true)
+  refresh()
 }
 
-let savedOrbit: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null
-let savedMode: "orbit" | "walk" = "orbit"
-const driverLook = { yaw: Math.PI, pitch: -0.22 }
 function enterDriver() {
   savedMode = state.mode
   savedOrbit = { pos: camera.position.clone(), target: orbit.target.clone() }
   state.driver = true
-  driverLook.yaw = Math.PI // facing +z, along the forks
+  fly = null
+  driverLook.yaw = Math.PI // along the forks
   driverLook.pitch = -0.22
   orbit.enabled = false
-  you.visible = true // you can see where you were standing
-  ui.eyes.textContent = "Back to my spot"
-  ui.eyes.setAttribute("aria-pressed", "true")
-  updateHint()
+  refresh()
 }
 function exitDriver() {
   state.driver = false
-  ui.eyes.textContent = "Driver's eyes"
-  ui.eyes.setAttribute("aria-pressed", "false")
   if (savedMode === "orbit" && savedOrbit) {
     camera.position.copy(savedOrbit.pos)
     orbit.target.copy(savedOrbit.target)
   }
-  orbit.enabled = state.mode === "orbit"
-  you.visible = state.mode === "orbit"
-  updateHint()
+  state.mode = savedMode
+  orbit.enabled = state.mode === "orbit" && state.phase === "explore"
+  refresh()
 }
 
-function updateHint() {
+function setZone(on: boolean) {
+  state.zoneOn = on
+  world.zone.visible = on
+  refresh()
+}
+function setLoad(on: boolean) {
+  if (on === state.loadOn) return
+  const before = areaOfLevel(grid, ZONE_RED)
+  state.loadOn = on
+  world.loadMesh.visible = on
+  recompute()
+  const after = areaOfLevel(grid, ZONE_RED)
+  ui.delta.hidden = false
+  ui.delta.textContent = "Red area " + before.toFixed(1) + " → " + after.toFixed(1) + " m²" + (on ? " with a 1.8 m load on the forks." : " without the load.")
+  refresh()
+}
+function standOnMarked() {
+  if (state.driver) exitDriver()
+  setMode("walk")
+  state.walker.x = marked.x
+  state.walker.z = marked.z
+  state.walker.yaw = Math.atan2(marked.x, marked.z) // face the truck (forward = (-sin yaw, -cos yaw))
+  state.walker.pitch = -0.42
+  walkTarget = null
+}
+
+// ---------- UI refresh ----------
+function setPressed(b: HTMLButtonElement, on: boolean) {
+  b.setAttribute("aria-pressed", String(on))
+}
+function refresh() {
+  setPressed(ui.zone, state.zoneOn)
+  setPressed(ui.eyes, state.driver)
+  setPressed(ui.load, state.loadOn)
+  ui.eyes.lastChild!.textContent = state.driver ? "Back to my spot" : "Driver's eyes"
+  world.you.visible = state.mode === "orbit" || state.driver
   ui.hint.textContent = state.driver
-    ? "You're in the driver's seat (eye " + Math.round(state.eyeHeight * 100) + " cm). Drag to look around. The red strips sit right behind the mast and guard posts."
+    ? "You're in the driver's seat, eyes " + Math.round(state.eyeHeight * 100) + " cm up. Drag to look. The figure is where you stood."
     : state.mode === "walk"
-      ? "Drag to look. WASD or arrow keys to walk, or click the floor to walk there."
-      : "Drag to orbit, scroll or pinch to zoom. Switch to Walk to stand in the zone."
+      ? touch
+        ? "Use the stick to walk and drag to look. Tap the floor to walk there."
+        : "W A S D or arrow keys to walk, drag to look, click the floor to walk there."
+      : "Drag to orbit, scroll or pinch to zoom."
+  ui.joy.hidden = !(touch && state.mode === "walk" && !state.driver && state.phase !== "hero")
+  layout()
+}
+
+function setCollapsed(c: boolean) {
+  ui.panel.classList.toggle("is-collapsed", c)
+  ui.collapse.textContent = c ? "+" : "–"
+  ui.collapse.setAttribute("aria-expanded", String(!c))
+  layout()
+}
+
+// ---------- tour ----------
+interface Step {
+  title: string
+  body: () => string
+  apply: () => void
+}
+const STEPS: Step[] = [
+  {
+    title: "This is a 5,000 lb forklift.",
+    body: () => "A real-size stand-in for a sit-down counterbalance truck. The driver sits behind the mast, eyes <b>1.9 m</b> up.",
+    apply: () => {
+      setMode("orbit")
+      setZone(false)
+      setLoad(false)
+      flyTo(POSE.truck)
+    },
+  },
+  {
+    title: "Its blind area, at real size.",
+    body: () =>
+      "Every 10 cm of floor gets a sight line from the driver's eye. <b style='color:var(--red)'>Red</b>: a standing adult is hidden. <b style='color:var(--amber)'>Amber</b>: someone crouching. <b style='color:var(--yellow)'>Yellow</b>: only the floor.",
+    apply: () => {
+      setMode("orbit")
+      setZone(true)
+      setLoad(false)
+      flyTo(POSE.zone)
+    },
+  },
+  {
+    title: "Walk into the red.",
+    body: () => "You're on the marked point, <b>" + whereRelative(marked.x, marked.z) + "</b>. Hear the chime? The driver can't see you here.",
+    apply: () => {
+      setZone(true)
+      setLoad(false)
+      state.prevLevel = ZONE_CLEAR
+      standOnMarked()
+    },
+  },
+  {
+    title: "Now sit in the driver's seat.",
+    body: () => "From up here the <b>mast upright and lift cylinder</b> hide the spot you were standing on. The red strips sit right behind them. Drag to look around.",
+    apply: () => {
+      if (!state.driver) enterDriver()
+    },
+  },
+  {
+    title: "Add a load on the forks.",
+    body: () =>
+      "A 1.8 m pallet load blocks the forward view: red grows from <b>" + redWith(false).toFixed(1) + " to " + redWith(true).toFixed(1) + " m²</b>. That's why OSHA says drive with the load trailing.",
+    apply: () => {
+      if (state.driver) exitDriver()
+      setMode("orbit")
+      setZone(true)
+      setLoad(true)
+      flyTo(POSE.load)
+    },
+  },
+  {
+    title: "Your turn.",
+    body: () => "Walk anywhere, change the driver's height, toggle the load. This is the same engine the SPECS Lens runs. <b>A training aid: it never says a spot is safe.</b>",
+    apply: () => {
+      if (state.driver) exitDriver()
+      setMode("orbit")
+      setLoad(false)
+      setZone(true)
+      flyTo(POSE.zone)
+    },
+  },
+]
+let step = 0
+ui.tourDots.innerHTML = STEPS.map(() => "<i></i>").join("")
+
+function showStep(i: number) {
+  step = Math.max(0, Math.min(STEPS.length - 1, i))
+  const s = STEPS[step]
+  s.apply()
+  ui.tourStep.textContent = "Step " + (step + 1) + " of " + STEPS.length
+  ui.tourTitle.textContent = s.title
+  ui.tourBody.innerHTML = s.body()
+  ui.tourBack.style.visibility = step === 0 ? "hidden" : "visible"
+  ui.tourNext.textContent = step === STEPS.length - 1 ? "Start exploring" : "Next"
+  ;[...ui.tourDots.children].forEach((d, k) => d.classList.toggle("is-done", k <= step))
+  refresh()
+}
+
+function startTour() {
+  state.phase = "tour"
+  orbit.autoRotate = false
+  orbit.enabled = false
+  ui.hero.hidden = true
+  ui.panel.hidden = true
+  ui.tour.hidden = false
+  showStep(0)
+}
+function startExplore() {
+  state.phase = "explore"
+  orbit.autoRotate = false
+  ui.hero.hidden = true
+  ui.tour.hidden = true
+  ui.panel.hidden = false
+  ui.delta.hidden = true
+  if (state.mode === "orbit" && !state.driver) {
+    orbit.enabled = true
+    flyTo(POSE.zone)
+  }
+  refresh()
 }
 
 // ---------- input ----------
@@ -301,10 +353,10 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()))
 
 let drag: { x: number; y: number; moved: number } | null = null
-let walkTarget: { x: number; z: number } | null = null
 canvas.addEventListener("pointerdown", (e) => {
   drag = { x: e.clientX, y: e.clientY, moved: 0 }
   canvas.setPointerCapture(e.pointerId)
+  if (state.phase === "hero") orbit.autoRotate = false
 })
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) return
@@ -326,15 +378,46 @@ canvas.addEventListener("pointerup", (e) => {
   const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
   const ray = new THREE.Raycaster()
   ray.setFromCamera(ndc, camera)
-  const hit = ray.intersectObject(floor)[0]
+  const hit = ray.intersectObject(world.floor)[0]
   if (hit) walkTarget = { x: hit.point.x, z: hit.point.z }
 })
 
+// Joystick (touch, walk mode)
+const joy = { x: 0, y: 0, id: -1 }
+function moveJoy(e: PointerEvent) {
+  const r = ui.joy.getBoundingClientRect()
+  let dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
+  let dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+  const m = Math.hypot(dx, dy)
+  if (m > 1) {
+    dx /= m
+    dy /= m
+  }
+  const dead = Math.hypot(dx, dy) < 0.15
+  joy.x = dead ? 0 : dx
+  joy.y = dead ? 0 : dy
+  ui.joyNub.style.transform = `translate(${dx * 36}px, ${dy * 36}px)`
+}
+ui.joy.addEventListener("pointerdown", (e) => {
+  joy.id = e.pointerId
+  ui.joy.setPointerCapture(e.pointerId)
+  moveJoy(e)
+})
+ui.joy.addEventListener("pointermove", (e) => {
+  if (e.pointerId === joy.id) moveJoy(e)
+})
+const endJoy = () => {
+  joy.id = -1
+  joy.x = joy.y = 0
+  ui.joyNub.style.transform = ""
+}
+ui.joy.addEventListener("pointerup", endJoy)
+ui.joy.addEventListener("pointercancel", endJoy)
+
 // Don't walk through the truck (or the load): those cells are "occupied" in the engine grid.
 function canStand(x: number, z: number): boolean {
-  return levelAt(grid, x, z) !== ZONE_OCCUPIED
+  return levelAt(grid, x, z) !== ZONE_OCCUPIED && Math.abs(x) < 11 && Math.abs(z) < 11
 }
-
 function moveWalker(dx: number, dz: number) {
   const w = state.walker
   const nx = w.x + dx
@@ -346,41 +429,24 @@ function moveWalker(dx: number, dz: number) {
   else if (canStand(w.x, nz)) w.z = nz
 }
 
-// ---------- UI wiring ----------
-ui.collapse.addEventListener("click", () => {
-  const c = ui.panel.classList.toggle("is-collapsed")
-  ui.collapse.textContent = c ? "+" : "–"
-  ui.collapse.setAttribute("aria-expanded", String(!c))
-  resize()
+// ---------- wiring ----------
+ui.startTour.addEventListener("click", startTour)
+ui.explore.addEventListener("click", startExplore)
+ui.openTour.addEventListener("click", startTour)
+ui.openHelp.addEventListener("click", () => ui.help.showModal())
+ui.tourNext.addEventListener("click", () => (step === STEPS.length - 1 ? startExplore() : showStep(step + 1)))
+ui.tourBack.addEventListener("click", () => showStep(step - 1))
+ui.tourSkip.addEventListener("click", startExplore)
+ui.collapse.addEventListener("click", () => setCollapsed(!ui.panel.classList.contains("is-collapsed")))
+ui.modeOrbit.addEventListener("click", () => {
+  setMode("orbit")
+  flyTo(POSE.zone, 0.9)
 })
-ui.modeOrbit.addEventListener("click", () => setMode("orbit"))
 ui.modeWalk.addEventListener("click", () => setMode("walk"))
-ui.zone.addEventListener("click", () => {
-  state.zoneOn = !state.zoneOn
-  zone.visible = state.zoneOn
-  ui.zone.textContent = state.zoneOn ? "Hide blind area" : "Show blind area"
-  ui.zone.setAttribute("aria-pressed", String(state.zoneOn))
-})
-ui.marked.addEventListener("click", () => {
-  setMode("walk")
-  state.walker.x = marked.x
-  state.walker.z = marked.z
-  state.walker.yaw = Math.atan2(marked.x, marked.z) // face the truck (forward = (-sin yaw, -cos yaw))
-  state.walker.pitch = -0.45
-  walkTarget = null
-})
+ui.zone.addEventListener("click", () => setZone(!state.zoneOn))
+ui.marked.addEventListener("click", standOnMarked)
 ui.eyes.addEventListener("click", () => (state.driver ? exitDriver() : enterDriver()))
-ui.load.addEventListener("click", () => {
-  const before = areaOfLevel(grid, ZONE_RED)
-  state.loadOn = !state.loadOn
-  loadMesh.visible = state.loadOn
-  recompute()
-  const after = areaOfLevel(grid, ZONE_RED)
-  ui.load.textContent = state.loadOn ? "Take load off" : "Load on forks"
-  ui.load.setAttribute("aria-pressed", String(state.loadOn))
-  ui.delta.hidden = false
-  ui.delta.textContent = "Red area " + before.toFixed(1) + " → " + after.toFixed(1) + " m²" + (state.loadOn ? " with a 1.8 m load on the forks." : " without the load.")
-})
+ui.load.addEventListener("click", () => setLoad(!state.loadOn))
 let eyeTimer = 0
 ui.eye.addEventListener("input", () => {
   state.eyeHeight = Number(ui.eye.value) / 100
@@ -388,42 +454,61 @@ ui.eye.addEventListener("input", () => {
   window.clearTimeout(eyeTimer)
   eyeTimer = window.setTimeout(() => {
     recompute()
-    updateHint()
+    refresh()
   }, 40)
 })
 
-// ---------- frame loop ----------
-const clock = new THREE.Clock()
-const euler = new THREE.Euler(0, 0, 0, "YXZ")
-function resize() {
+// ---------- layout ----------
+function layout() {
   const w = window.innerWidth
   const h = window.innerHeight
   renderer.setSize(w, h, false)
   camera.aspect = w / h
-  // On phones the panel is a bottom sheet: widen the view and centre the scene in the space above it.
   const narrow = w <= 640
-  camera.fov = narrow ? 72 : 60
-  const sheet = narrow && !ui.panel.classList.contains("is-collapsed") ? ui.panel.getBoundingClientRect().height : 0
-  if (sheet > 0) camera.setViewOffset(w, h, 0, sheet / 2, w, h)
+  camera.fov = narrow ? 70 : 55
+  // On phones, keep the scene centred in the space above the bottom sheet or the tour card.
+  let cover = 0
+  if (narrow) {
+    if (!ui.panel.hidden && !ui.panel.classList.contains("is-collapsed")) cover = ui.panel.getBoundingClientRect().height
+    else if (!ui.tour.hidden) cover = ui.tour.getBoundingClientRect().height + 12
+  }
+  if (cover > 0) camera.setViewOffset(w, h, 0, cover / 2, w, h)
   else camera.clearViewOffset()
   camera.updateProjectionMatrix()
+  // Keep the stick above whatever covers the bottom of the screen.
+  let joyBottom = 24
+  if (!ui.tour.hidden) joyBottom = ui.tour.getBoundingClientRect().height + 36
+  else if (narrow && !ui.panel.hidden && !ui.panel.classList.contains("is-collapsed")) joyBottom = ui.panel.getBoundingClientRect().height + 16
+  ui.joy.style.bottom = joyBottom + "px"
 }
-window.addEventListener("resize", resize)
+window.addEventListener("resize", layout)
 
+// ---------- walk-in label ----------
 function showToast(level: number, x: number, z: number) {
   const head = headlineFor(level)
-  if (!head || !state.zoneOn) {
+  if (!head || !state.zoneOn || state.driver || state.mode !== "walk" || state.phase === "hero") {
     ui.toast.hidden = true
     return
   }
-  ui.toast.hidden = false
-  ui.toast.dataset.level = String(level)
+  if (ui.toast.hidden || ui.toast.dataset.level !== String(level)) {
+    ui.toast.hidden = false
+    ui.toast.dataset.level = String(level)
+    ui.toast.style.animation = "none"
+    void ui.toast.offsetWidth
+    ui.toast.style.animation = ""
+  }
   ui.toastHead.textContent = head
   ui.toastWhere.textContent = whereRelative(x, z)
 }
 
+// ---------- frame loop ----------
+const clock = new THREE.Clock()
+const euler = new THREE.Euler(0, 0, 0, "YXZ")
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05)
+  const t = clock.elapsedTime
   const w = state.walker
 
   if (state.mode === "walk" && !state.driver) {
@@ -432,13 +517,29 @@ function tick() {
     const fz = -Math.cos(w.yaw)
     let mx = 0
     let mz = 0
-    if (keys.has("w") || keys.has("arrowup")) { mx += fx; mz += fz }
-    if (keys.has("s") || keys.has("arrowdown")) { mx -= fx; mz -= fz }
-    if (keys.has("a") || keys.has("arrowleft")) { mx += fz; mz -= fx }
-    if (keys.has("d") || keys.has("arrowright")) { mx -= fz; mz += fx }
+    if (keys.has("w") || keys.has("arrowup")) {
+      mx += fx
+      mz += fz
+    }
+    if (keys.has("s") || keys.has("arrowdown")) {
+      mx -= fx
+      mz -= fz
+    }
+    if (keys.has("a") || keys.has("arrowleft")) {
+      mx += fz
+      mz -= fx
+    }
+    if (keys.has("d") || keys.has("arrowright")) {
+      mx -= fz
+      mz += fx
+    }
+    if (joy.x || joy.y) {
+      mx += -joy.y * fx - joy.x * fz
+      mz += -joy.y * fz + joy.x * fx
+    }
     if (mx || mz) {
       walkTarget = null
-      const l = Math.hypot(mx, mz)
+      const l = Math.max(1, Math.hypot(mx, mz))
       moveWalker((mx / l) * speed, (mz / l) * speed)
     } else if (walkTarget) {
       const ddx = walkTarget.x - w.x
@@ -446,10 +547,10 @@ function tick() {
       const d = Math.hypot(ddx, ddz)
       if (d < 0.02) walkTarget = null
       else {
-        const step = Math.min(d, 1.4 * dt)
+        const stepLen = Math.min(d, 1.4 * dt)
         const bx = w.x
         const bz = w.z
-        moveWalker((ddx / d) * step, (ddz / d) * step)
+        moveWalker((ddx / d) * stepLen, (ddz / d) * stepLen)
         if (w.x === bx && w.z === bz) walkTarget = null // blocked by the truck
       }
     }
@@ -465,24 +566,36 @@ function tick() {
     camera.position.set(w.x, WALK_EYE, w.z)
     euler.set(w.pitch, w.yaw, 0)
     camera.quaternion.setFromEuler(euler)
+  } else if (fly) {
+    fly.t = Math.min(1, fly.t + dt / fly.dur)
+    const k = ease(fly.t)
+    camera.position.lerpVectors(fly.fromPos, fly.toPos, k)
+    orbit.target.lerpVectors(fly.fromT, fly.toT, k)
+    camera.lookAt(orbit.target)
+    if (fly.t >= 1) {
+      fly = null
+      orbit.update()
+    }
   } else {
     orbit.update()
   }
-  you.position.set(w.x, 0, w.z)
+  world.you.position.set(w.x, 0, w.z)
+  world.you.rotation.y = w.yaw
 
   // Walk-in: the engine decides the level, the label and whether to chime.
   let level = state.zoneOn ? levelAt(grid, w.x, w.z) : ZONE_CLEAR
   if (level === ZONE_OCCUPIED) level = ZONE_CLEAR
-  if (!state.driver && shouldChime(state.prevLevel, level)) chime()
+  if (state.mode === "walk" && !state.driver && shouldChime(state.prevLevel, level)) chime()
   state.prevLevel = level
-  if (state.driver) ui.toast.hidden = true
-  else showToast(level, w.x, w.z)
+  showToast(level, w.x, w.z)
 
+  world.update(t, state.mode === "walk" && !state.driver ? level : ZONE_CLEAR)
   renderer.render(scene, camera)
   requestAnimationFrame(tick)
 }
 
+// ---------- start ----------
 recompute()
-setMode("orbit")
-resize()
+orbit.autoRotate = !reducedMotion
+setZone(true)
 requestAnimationFrame(tick)
