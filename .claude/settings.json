@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "ls-clad@ls-extensions": true
+  },
+  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
+}

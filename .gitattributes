@@ -1,0 +1,7 @@
+# Keep Lens Studio files byte-for-byte (no line-ending conversion)
+* -text
+*.lspkg binary
+*.hdr binary
+*.png binary
+*.wav binary
+*.mp3 binary
