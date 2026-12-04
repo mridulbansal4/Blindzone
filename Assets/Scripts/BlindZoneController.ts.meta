@@ -1,0 +1,73 @@
+- !<AssetImportMetadata/e6d64c2c-5f03-4c08-acb2-40f80e84d02d>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 55de4035-f10e-49a8-9ab7-fdd73f117441
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 55de4035-f10e-49a8-9ab7-fdd73f117441
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 1ffc9ade-9439-416c-bc3c-5c2efc641911
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/1ffc9ade-9439-416c-bc3c-5c2efc641911>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 3a266651-66b9-4118-9984-62479352af15
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    card: false
+    driversEyes: false
+    forkliftRoot: false
+    markedRing: false
+    ringMaterial: false
+    standIn: false
+    textureSize: false
+    walkIn: false
+    zoneMaterial: false
+    zonePlane: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - forkliftRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      zonePlane: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      zoneMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      markedRing: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      ringMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      standIn: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      walkIn: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      driversEyes: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      card: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      textureSize: !<float> 120.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject forkliftRoot {"hint":"ForkliftRoot: engine frame, scale 100"}'
+    - '// @input SceneObject zonePlane {"hint":"Child of ForkliftRoot with a RenderMeshVisual: the one floor plane that shows the zone"}'
+    - // @input Asset.Material zoneMaterial
+    - "// @input SceneObject markedRing {\"hint\":\"Child of ForkliftRoot with a RenderMeshVisual: the marked 'stand here' ring\"}"
+    - // @input Asset.Material ringMaterial
+    - // @input AssignableType_1 standIn
+    - // @input AssignableType_2 walkIn
+    - // @input AssignableType_3 driversEyes
+    - // @input AssignableType_4 card
+    - '// @input float textureSize = 120 {"hint":"Texture resolution = grid cells per side (12 m / 10 cm = 120)"}'

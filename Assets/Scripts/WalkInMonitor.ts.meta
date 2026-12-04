@@ -1,0 +1,61 @@
+- !<AssetImportMetadata/6b71f27e-3025-4633-a1f4-744d00512b40>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 206b7526-ec57-4d9b-ab29-b10e981cc410
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 206b7526-ec57-4d9b-ab29-b10e981cc410
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 52fb831b-0fad-49b0-bd1b-69b628405ff2
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/52fb831b-0fad-49b0-bd1b-69b628405ff2>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 2ffb3f3d-5d07-471c-bffe-8d65cca3e902
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    chime: false
+    forkliftRoot: false
+    label: false
+    labelAheadCm: false
+    labelText: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      forkliftRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      label: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      labelText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      chime: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      labelAheadCm: !<float> 40.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject camera
+    - // @input SceneObject forkliftRoot
+    - '// @input SceneObject label {"hint":"Root of the floor label (lies flat on the floor, 40 cm ahead of the feet)"}'
+    - // @input Component.Text labelText
+    - "// @input Component.AudioComponent chime {\"hint\":\"Short chime, LowLatency, spatial; its SceneObject is moved to the user's feet\"}"
+    - '// @input float labelAheadCm = 40 {"hint":"How far ahead of the feet the label lies, cm"}'

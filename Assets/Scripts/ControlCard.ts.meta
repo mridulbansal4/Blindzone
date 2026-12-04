@@ -1,0 +1,85 @@
+- !<AssetImportMetadata/d957dea3-1ab1-4eb4-81d4-933e1be8959c>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 04f1cd85-285b-4bde-869e-e4c69cde2e3d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 04f1cd85-285b-4bde-869e-e4c69cde2e3d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 29685b7d-de01-4cf4-bb4d-6575a7ba4426
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/29685b7d-de01-4cf4-bb4d-6575a7ba4426>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 8c9f5143-915e-48a5-88af-6395fbfc6c74
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    distanceCm: false
+    dropCm: false
+    eyesButton: false
+    eyesLabel: false
+    followSlackCm: false
+    heightLabel: false
+    heightSlider: false
+    loadButton: false
+    loadLabel: false
+    resetButton: false
+    showButton: false
+    showLabel: false
+    statusText: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      showButton: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      showLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      eyesButton: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      eyesLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      resetButton: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      loadButton: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      loadLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      heightSlider: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      heightLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      statusText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      distanceCm: !<float> 55.000000
+      dropCm: !<float> 25.000000
+      followSlackCm: !<float> 20.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject camera
+    - // @input AssignableType_1 showButton
+    - // @input Component.Text showLabel
+    - // @input AssignableType_2 eyesButton
+    - // @input Component.Text eyesLabel
+    - // @input AssignableType_3 resetButton
+    - // @input AssignableType_4 loadButton
+    - // @input Component.Text loadLabel
+    - // @input AssignableType_5 heightSlider
+    - // @input Component.Text heightLabel
+    - // @input Component.Text statusText
+    - '// @input float distanceCm = 55 {"hint":"Distance ahead of the eyes, cm"}'
+    - '// @input float dropCm = 25 {"hint":"Drop below eye level, cm"}'
+    - '// @input float followSlackCm = 20 {"hint":"Card re-centres when it drifts this far from its target, cm"}'
