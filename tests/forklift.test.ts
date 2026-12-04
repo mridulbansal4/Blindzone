@@ -9,12 +9,15 @@ import {
 } from "../Assets/Scripts/core/forklift"
 import {
   areaOfLevel,
+  cellCenter,
   classifyPoint,
   computeBlindGrid,
+  TARGET_HEIGHTS,
   levelAt,
   redStripCenterAt,
 } from "../Assets/Scripts/core/blindGrid"
 import { labelFor, shouldChime, whereRelative } from "../Assets/Scripts/core/describe"
+import { isVisible } from "../Assets/Scripts/core/visibility"
 import {
   ZONE_AMBER,
   ZONE_CLEAR,
@@ -71,14 +74,24 @@ describe("forklift stand-in blind area (default driver, no load)", () => {
     expect(classifyPoint(forkliftScene(), 0, REAR_Z - 3)).not.toBe(ZONE_RED)
   })
 
-  it("levels are monotonic: red cells are also hidden at 0.9 m and at the floor", () => {
-    // By construction classifyPoint stops at the first visible height; spot-check counts.
-    const red = areaOfLevel(base, ZONE_RED)
-    const amber = areaOfLevel(base, ZONE_AMBER)
-    const floor = areaOfLevel(base, ZONE_FLOOR)
-    expect(red).toBeGreaterThan(0)
-    expect(floor).toBeGreaterThan(0)
-    expect(red + amber + floor).toBeLessThan(144)
+  it("levels are monotonic: wherever a taller target is hidden, every lower target is hidden too", () => {
+    // classifyPoint stops at the first visible height, which is only correct if the hidden heights at a
+    // cell are always "everything up to some height". Check that property directly, cell by cell.
+    const scene = forkliftScene({})
+    const heights = [0.005, TARGET_HEIGHTS.amber, TARGET_HEIGHTS.red]
+    let checked = 0
+    for (let iz = 0; iz < base.nz; iz += 2) {
+      for (let ix = 0; ix < base.nx; ix += 2) {
+        const c = cellCenter(DEFAULT_GRID, ix, iz)
+        if (levelAt(base, c.x, c.z) === ZONE_OCCUPIED) continue
+        const hidden = heights.map((h) => !isVisible(scene.eye, { x: c.x, y: h, z: c.z }, scene.occluders))
+        for (let k = 1; k < hidden.length; k++) if (hidden[k]) expect(hidden[k - 1]).toBe(true)
+        // ...and the stored level is exactly the number of hidden heights.
+        expect(levelAt(base, c.x, c.z)).toBe(hidden.filter(Boolean).length)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(3000)
   })
 })
 
@@ -87,7 +100,7 @@ describe("stretch: load on forks and driver height", () => {
     const loaded = computeBlindGrid(forkliftScene({ load: true }), DEFAULT_GRID)
     const before = redAreaAhead(base)
     const after = redAreaAhead(loaded)
-    // Measured: about 10.7 m² -> 17.0 m² inside the 12 m grid (the load hides the mast strips it covers).
+    // Measured: about 10.7 m² -> 16.9 m² inside the 12 m grid (the load hides the mast strips it covers).
     expect(after - before).toBeGreaterThan(4)
   })
 

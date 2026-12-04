@@ -9,7 +9,6 @@
     - !<own> 6776c13f-1f95-4c6a-a03f-f3267d2f0e1b
     - !<own> e0aaab21-837d-4d5a-b0e1-86ce02220744
     - !<own> 90494b62-f826-4107-a775-d31459d7d9ed
-    - !<own> 2a464c29-afef-4b5e-8c3e-ed8de36652ea
     - !<own> f9ea0eb1-3bca-48e6-95c8-914cdee55993
     - !<own> f44bbe59-8a6b-4143-a05b-2752fd5faa30
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
@@ -702,22 +701,6 @@
     []
   Components:
     []
-- !<ScriptComponent/11c0022a-4725-4345-a47b-df001475472b>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<ScriptComponent/11c4bb09-7c38-4023-9802-74f9f28709a9>
   PrefabRemaps:
     []
@@ -1204,22 +1187,6 @@
     []
   Components:
     - !<own> 445a64b6-7268-400b-9772-6b2602613b25
-- !<SceneObject/2a464c29-afef-4b5e-8c3e-ed8de36652ea>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 11c0022a-4725-4345-a47b-df001475472b
-    - !<own> 6cebba49-39f4-4d21-a065-a409859349a3
 - !<SceneObject/2a4eea3e-89c7-44f9-97de-733069930e1b>
   PrefabRemaps:
     - 1aa2dc34-b38f-4196-a58a-fde635302914: 14be6101-4afd-4eaa-59a2-6c1d0fa0afa5
@@ -2525,22 +2492,6 @@
     []
   Components:
     - !<own> 8766536a-0b40-411b-b079-0ffbfd7ae2fa
-- !<ScriptComponent/6cebba49-39f4-4d21-a065-a409859349a3>
-  PrefabRemaps:
-    []
-  Name: AgentInteractScript
-  Enabled: true
-  ScriptAsset: !<reference> e9ca99a8-748e-4592-ba5b-e2bd1d32342f
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/6dbaab8f-d98a-4f36-b836-1d7c8a0cca87>
   PrefabRemaps:
     []
@@ -5347,7 +5298,7 @@
   Enabled: true
   ScriptAsset: !<reference> 55de4035-f10e-49a8-9ab7-fdd73f117441
   ScriptInputsDefault:
-    textureSize: true
+    {}
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -5361,7 +5312,6 @@
       walkIn: !<MappingBased.AssignableType_2> b9102b22-f7b4-4245-8c99-12fa9a7846e4
       driversEyes: !<MappingBased.AssignableType_3> 89fa3fde-2f78-4cfd-a75c-581898f6e760
       card: !<MappingBased.AssignableType_4> f270410d-4aba-46bb-8530-efd57ba505b2
-      textureSize: !<float> 120.000000
   ScriptTypes:
     "":
       {}

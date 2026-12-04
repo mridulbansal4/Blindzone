@@ -133,8 +133,8 @@ export function nearestCellOfLevel(
 }
 
 /**
- * Centre of the red strip crossing the line z = zLine, nearest to x = 0:
- * the middle of the first run of red cells found walking outward from the centre line.
+ * Centre of a red strip crossing the line z = zLine: the middle of the widest run of red cells on that
+ * row (ties go to the run nearest x = 0).
  * Used to place the marked "stand here" point in the middle of a strip, not on its edge.
  */
 export function redStripCenterAt(grid: BlindGrid, zLine: number): { x: number; z: number } | null {

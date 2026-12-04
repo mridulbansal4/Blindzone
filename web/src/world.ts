@@ -16,7 +16,7 @@ export interface World {
   paintZone(grid: BlindGrid): void
   setMarked(x: number, z: number): void
   you: THREE.Group
-  update(t: number, standingIn: number): void
+  update(t: number, standingIn: number, still?: boolean): void
 }
 
 function std(opts: THREE.MeshStandardMaterialParameters) {
@@ -227,7 +227,7 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
       d.receiveShadow = true
       g.add(d)
       for (const pz of [-0.64, 0.64]) {
-        if ((level + pz > 0 ? 1 : 0) === 1 && level === 2) continue // leave a gap up top
+        if (level === 2 && pz > 0) continue // leave one top bay empty
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 1.1), wood)
         p.position.set(0, h + 0.15, pz)
         p.castShadow = true
@@ -322,7 +322,15 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
       marked.position.set(x, 0, z)
     },
     you,
-    update(t, standingIn) {
+    update(t, standingIn, still = false) {
+      if (still) {
+        // prefers-reduced-motion: no pulsing, bobbing or blinking.
+        zoneMat.opacity = 1
+        ring.scale.set(1, 1, 1)
+        tag.position.y = 0.55
+        beaconMat.emissiveIntensity = 1.2
+        return
+      }
       // Red cells breathe gently; faster while you stand in red or amber.
       const speed = standingIn >= ZONE_AMBER ? 6 : 2
       zoneMat.opacity = 0.86 + 0.14 * Math.sin(t * speed)

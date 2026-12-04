@@ -6,8 +6,8 @@
  * at distance D clears the wall's far top edge only when
  *     H - (H - t) * d / D >= h   <=>   D >= d * (H - t) / (H - h)
  * so the target is hidden for d < D < d * (H - t) / (H - h). (Similar
- * triangles; the same construction NIOSH's manual blind-area method uses with
- * a light at the driver's eye.) A pillar taller than the eye hides a wedge
+ * triangles; the same construction as the ISO 5006 / ISO 13564-1 lab method,
+ * which traces the shadows of lamps placed at the driver's eye point.) A pillar taller than the eye hides a wedge
  * that never ends: its width at distance D is (width at the pillar) * D / d.
  *
  * Every case must agree to within one grid cell (10 cm).

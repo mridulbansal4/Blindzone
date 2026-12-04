@@ -4,9 +4,11 @@
   "description": "BlindZone: a forklift driver's blind area painted on the floor (Lens for SPECS). Unit tests for the pure TypeScript engine.",
   "type": "module",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "zone": "vite-node scripts/print-zone.ts"
   },
   "devDependencies": {
+    "vite-node": "^3.2.4",
     "vitest": "^3.2.4"
   }
 }

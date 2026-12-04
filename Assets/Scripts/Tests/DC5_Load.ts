@@ -26,7 +26,9 @@ export class DC5_Load extends Scenario {
     expect(s.redBeforeM2).toBeCloseTo(red0, 1)
     expect(s.redAfterM2).toBeGreaterThan(s.redBeforeM2 + 3)
     expect(s.redM2).toBeCloseTo(s.redAfterM2, 1)
-    expect(k.ctl.levelAtLocal(0.6, 4.0) >= probeBefore).toBe(true)
+    // That point is clear without the load and red with it.
+    expect(probeBefore).toBe(0)
+    expect(k.ctl.levelAtLocal(0.6, 4.0)).toBe(3)
 
     await k.press("Load button")
     expect(k.state().loadOn).toBe(false)

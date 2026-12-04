@@ -1,0 +1,114 @@
+# BlindZone LEAF run — Lens Studio 5.23.2 preview (SPECS), 2026-12-05
+# Extracted from the Lens Studio log: scenario-manager RUNS/PASSED/FAILED lines and the [LEAF] state snapshots the scenarios print.
+# Commit under test: the working tree that became the commit adding this file.
+
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC1_ShowBlindArea
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC2_WalkInChime
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC3_DriversEyes
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC4_Reset
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC5_Load
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC6_Height
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC7_CardDims
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_Zone
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_DriversEyes
+I 04:37:42.985 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_Load
+I 04:37:43.487 [BlindZone] ready: red 18.1 m², computed in 297 ms
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC1_ShowBlindArea
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC2_WalkInChime
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC3_DriversEyes
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC4_Reset
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC5_Load
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC6_Height
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC7_CardDims
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_Zone
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_DriversEyes
+I 04:37:51.546 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_Load
+I 04:37:52.044 [BlindZone] ready: red 18.1 m², computed in 299 ms
+I 04:37:53.865 I [DefaultLeafScenarioManager] [  0.000s]RUNS: DC1_ShowBlindArea with args: []
+I 04:37:56.813 [LEAF] DC1 {"zoneVisible":true,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":299,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:37:57.319 I [DefaultLeafScenarioManager] [  3.455s]PASSED: DC1_ShowBlindArea
+I 04:38:02.398 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC1_ShowBlindArea
+I 04:38:02.398 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC2_WalkInChime
+I 04:38:02.398 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC3_DriversEyes
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC4_Reset
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC5_Load
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC6_Height
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC7_CardDims
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_Zone
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_DriversEyes
+I 04:38:02.399 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_Load
+I 04:38:02.896 [BlindZone] ready: red 18.1 m², computed in 295 ms
+I 04:38:04.881 I [DefaultLeafScenarioManager] [  0.001s]RUNS: DC2_WalkInChime with args: []
+I 04:38:07.832 [LEAF] DC2 on marked point {"zoneVisible":true,"level":3,"labelVisible":true,"labelText":"Driver can't see you here · 3.2 m in front of the forks","chimeCount":1,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":295,"testPositionActive":true,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:38:09.151 I [DefaultLeafScenarioManager] [  4.271s]PASSED: DC2_WalkInChime
+I 04:38:13.980 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC1_ShowBlindArea
+I 04:38:13.980 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC2_WalkInChime
+I 04:38:13.980 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC3_DriversEyes
+I 04:38:13.980 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC4_Reset
+I 04:38:13.980 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC5_Load
+I 04:38:13.981 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC6_Height
+I 04:38:13.981 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC7_CardDims
+I 04:38:13.981 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_Zone
+I 04:38:13.981 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_DriversEyes
+I 04:38:13.981 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: SHOT_Load
+I 04:38:14.504 [BlindZone] ready: red 18.1 m², computed in 295 ms
+I 04:38:16.494 I [DefaultLeafScenarioManager] [  0.001s]RUNS: DC3_DriversEyes with args: []
+I 04:38:19.480 [LEAF] DC3 in seat {"zoneVisible":true,"level":0,"labelVisible":false,"labelText":"","chimeCount":1,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":true,"eyeErrorCm":0,"forkHeadingErrorDeg":0,"spotLevel":3,"userFromStartCm":301.5,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":295,"testPositionActive":true,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:38:20.172 I [DefaultLeafScenarioManager] [  3.679s]PASSED: DC3_DriversEyes
+I 04:38:25.101 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC1_ShowBlindArea
+I 04:38:25.101 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC2_WalkInChime
+I 04:38:25.101 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC3_DriversEyes
+I 04:38:25.101 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC4_Reset
+I 04:38:25.101 I [DefaultLeafScenarioManager] [  0.063s]Register scenario: DC5_Load
+I 04:38:25.102 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC6_Height
+I 04:38:25.102 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC7_CardDims
+I 04:38:25.102 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: SHOT_Zone
+I 04:38:25.102 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: SHOT_DriversEyes
+I 04:38:25.102 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: SHOT_Load
+I 04:38:25.612 [BlindZone] ready: red 18.1 m², computed in 307 ms
+I 04:38:27.717 I [DefaultLeafScenarioManager] [  0.000s]RUNS: DC4_Reset with args: []
+I 04:38:30.897 [LEAF] DC4 after reset {"zoneVisible":false,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":307,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:38:30.899 I [DefaultLeafScenarioManager] [  3.183s]PASSED: DC4_Reset
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.064s]Register scenario: DC1_ShowBlindArea
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC2_WalkInChime
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC3_DriversEyes
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC4_Reset
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC5_Load
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC6_Height
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: DC7_CardDims
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_Zone
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_DriversEyes
+I 04:38:35.989 I [DefaultLeafScenarioManager] [  0.065s]Register scenario: SHOT_Load
+I 04:38:36.484 [BlindZone] ready: red 18.1 m², computed in 300 ms
+I 04:38:38.552 I [DefaultLeafScenarioManager] [  0.000s]RUNS: DC5_Load with args: []
+I 04:38:41.610 [LEAF] DC5 loaded {"zoneVisible":true,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":24.3,"amberM2":0.7,"floorM2":6.2,"redBeforeM2":18.1,"redAfterM2":24.3,"loadOn":true,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":347,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:38:42.630 I [DefaultLeafScenarioManager] [  4.079s]PASSED: DC5_Load
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.067s]Register scenario: DC1_ShowBlindArea
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC2_WalkInChime
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC3_DriversEyes
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC4_Reset
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC5_Load
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC6_Height
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: DC7_CardDims
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: SHOT_Zone
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: SHOT_DriversEyes
+I 04:38:48.322 I [DefaultLeafScenarioManager] [  0.068s]Register scenario: SHOT_Load
+I 04:38:48.824 [BlindZone] ready: red 18.1 m², computed in 300 ms
+I 04:38:50.945 I [DefaultLeafScenarioManager] [  0.000s]RUNS: DC6_Height with args: []
+I 04:38:54.251 [Assets/Scripts/Tests/DC6_Height.ts:25] [LEAF] DC6 175cm {"zoneVisible":true,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":18.1,"amberM2":1.3,"floorM2":10.5,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":175,"driversEyes":false,"eyeErrorCm":310.7,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":303,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false} 205cm {"zoneVisible":true,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":17.3,"amberM2":1.2,"floorM2":5.5,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":205,"driversEyes":false,"eyeErrorCm":319.3,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":305,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:38:54.591 I [DefaultLeafScenarioManager] [  3.646s]PASSED: DC6_Height
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.061s]Register scenario: DC1_ShowBlindArea
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC2_WalkInChime
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC3_DriversEyes
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC4_Reset
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC5_Load
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC6_Height
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: DC7_CardDims
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_Zone
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_DriversEyes
+I 04:39:00.113 I [DefaultLeafScenarioManager] [  0.062s]Register scenario: SHOT_Load
+I 04:39:00.617 [BlindZone] ready: red 18.1 m², computed in 305 ms
+I 04:39:02.738 I [DefaultLeafScenarioManager] [  0.000s]RUNS: DC7_CardDims with args: []
+I 04:39:05.272 [LEAF] DC7 ahead {"zoneVisible":false,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":305,"testPositionActive":false,"cardOpacity":0.35,"cardLookedAt":false}
+I 04:39:06.089 [LEAF] DC7 at card {"zoneVisible":false,"level":0,"labelVisible":false,"labelText":"","chimeCount":0,"redM2":18.1,"amberM2":0.7,"floorM2":7,"redBeforeM2":0,"redAfterM2":0,"loadOn":false,"eyeHeightCm":190,"driversEyes":false,"eyeErrorCm":314.6,"forkHeadingErrorDeg":90,"spotLevel":-1,"userFromStartCm":0,"markedPointX":-1.6499999999999995,"markedPointZ":5.25,"lastComputeMs":305,"testPositionActive":false,"cardOpacity":1,"cardLookedAt":true}
+I 04:39:06.899 I [DefaultLeafScenarioManager] [  4.162s]PASSED: DC7_CardDims

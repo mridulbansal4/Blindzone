@@ -4,6 +4,8 @@ Built with CLAD and the Lens Studio MCP, in Lens Studio 5.23.2. The Preview devi
 
 ## LEAF results (Preview, Dec 5 2026)
 
+Run log: [`docs/evidence/leaf-run-2026-12-05.log`](evidence/leaf-run-2026-12-05.log). Areas are inside the 12 m × 12 m zone (the strips behind the mast continue beyond it).
+
 Each scenario lives in `Assets/Scripts/Tests/` and asserts on `BlindZoneController.getState()`. Card buttons are pressed through LEAF's SIK interactor on the real UI Kit buttons, so each test follows the same path as a pinch.
 
 | Scenario | Criterion | Result | What it checked |

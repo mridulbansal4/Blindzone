@@ -44,3 +44,15 @@ coverage/
 
 # Web explorer build output
 web/dist/
+
+# Local tooling
+.serena/
+.agents/
+agent/
+.claude/skills/
+.claude/launch.json
+jsconfig.json
+
+# Rendered docs
+docs/**/*.pdf
+!docs/review/03-war-council-verdict.pdf

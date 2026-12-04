@@ -1,6 +1,7 @@
 import { BaseButton } from "SpectaclesUIKit.lspkg/Scripts/Components/Button/BaseButton"
 import { Slider } from "SpectaclesUIKit.lspkg/Scripts/Components/Slider/Slider"
 import { RoundedRectangle } from "SpectaclesUIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
+import { FORKLIFT } from "./core/forklift"
 
 /** Anything UI Kit lets us fade (buttons, the backplate shape, slider visuals). */
 interface Fadeable {
@@ -93,6 +94,8 @@ export class ControlCard extends BaseScriptComponent {
   private texts: { text: Text; base: vec4 }[] = []
   private testGaze: vec3 | null = null
   private frames = 0
+  private heightTimer: DelayedCallbackEvent | null = null
+  private pendingCm = 0
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.wire())
@@ -141,9 +144,18 @@ export class ControlCard extends BaseScriptComponent {
   pressLoad(): void {
     this.onLoadPressed()
   }
+  /**
+   * The label follows the slider at once; the (expensive, ~300 ms in Preview) zone recompute runs once
+   * the drag has rested for 0.2 s, instead of on every value change.
+   */
   setHeightCm(cm: number): void {
-    this.onHeightChanged(cm)
     this.showHeightCm(cm)
+    this.pendingCm = cm
+    if (!this.heightTimer) {
+      this.heightTimer = this.createEvent("DelayedCallbackEvent")
+      this.heightTimer.bind(() => this.onHeightChanged(this.pendingCm))
+    }
+    this.heightTimer.reset(0.2)
   }
 
   showHeightCm(cm: number): void {
@@ -234,7 +246,9 @@ export class ControlCard extends BaseScriptComponent {
     if (this.heightSlider) {
       const s = this.heightSlider
       s.onInitialized.add(() => {
-        s.onValueChange.add((v: number) => this.setHeightCm(175 + 30 * v))
+        s.onValueChange.add((v: number) =>
+          this.setHeightCm((FORKLIFT.eyeHeightMin + (FORKLIFT.eyeHeightMax - FORKLIFT.eyeHeightMin) * v) * 100),
+        )
       })
     }
   }

@@ -1,4 +1,4 @@
-import { areaOfLevel, BlindGrid, computeBlindGrid, levelAt, redStripCenterAt } from "./core/blindGrid"
+import { areaOfLevel, BlindGrid, computeBlindGrid, gridDims, levelAt, redStripCenterAt } from "./core/blindGrid"
 import { DEFAULT_GRID, FORKLIFT, forkliftScene, MARKED_POINT_Z } from "./core/forklift"
 import { ZONE_AMBER, ZONE_FLOOR, ZONE_RED } from "./core/types"
 import { ControlCard } from "./ControlCard"
@@ -81,10 +81,6 @@ export class BlindZoneController extends BaseScriptComponent {
   @allowUndefined
   card: ControlCard
 
-  @input
-  @hint("Texture resolution = grid cells per side (12 m / 10 cm = 120)")
-  textureSize: number = 120
-
   private grid: BlindGrid | null = null
   private zoneVisible = false
   private loadOn = false
@@ -157,6 +153,8 @@ export class BlindZoneController extends BaseScriptComponent {
     this.setZoneVisible(false)
     this.driversEyes.returnToStart()
     this.spotLevel = -1
+    this.redBeforeM2 = 0
+    this.redAfterM2 = 0
     this.refreshCard()
   }
 
@@ -180,6 +178,9 @@ export class BlindZoneController extends BaseScriptComponent {
     if (Math.abs(h - this.eyeHeight) < 0.0049) return
     this.eyeHeight = h
     this.recompute()
+    // A before/after load comparison no longer holds at a new eye height.
+    this.redBeforeM2 = 0
+    this.redAfterM2 = 0
     if (this.driversEyes.isActive()) this.driversEyes.enter(this.eyeHeight)
     this.refreshCard()
   }
@@ -240,7 +241,8 @@ export class BlindZoneController extends BaseScriptComponent {
   }
 
   private buildTexture(): void {
-    const n = this.textureSize
+    // One pixel per grid cell, so the texture always matches the engine's grid.
+    const n = gridDims(DEFAULT_GRID).nx
     this.texture = ProceduralTextureProvider.createWithFormat(n, n, TextureFormat.RGBA8Unorm)
     this.texProvider = this.texture.control as ProceduralTextureProvider
     this.pixels = new Uint8Array(n * n * 4)
@@ -259,7 +261,7 @@ export class BlindZoneController extends BaseScriptComponent {
   private writeTexture(): void {
     const g = this.grid
     if (!g || !this.pixels || !this.texProvider) return
-    const n = this.textureSize
+    const n = g.nx
     const px = this.pixels
     for (let iz = 0; iz < n; iz++) {
       for (let ix = 0; ix < n; ix++) {
@@ -351,9 +353,10 @@ export class BlindZoneController extends BaseScriptComponent {
     if (!this.card || !this.grid) return
     this.card.setLabels(this.zoneVisible, this.driversEyes.isActive(), this.loadOn)
     const red = areaOfLevel(this.grid, ZONE_RED).toFixed(1)
-    let status = "Red (standing adult hidden): " + red + " m²"
-    if (this.redBeforeM2 > 0 || this.redAfterM2 > 0) {
-      status = "Red: " + this.redBeforeM2.toFixed(1) + " m² → " + this.redAfterM2.toFixed(1) + " m²"
+    // Red area inside the 12 m × 12 m zone (the strips behind the mast continue beyond it).
+    let status = "Red (standing adult hidden): " + red + " m²" + (this.loadOn ? " with the load" : "")
+    if (this.loadOn && this.redBeforeM2 > 0) {
+      status = "Red: " + this.redBeforeM2.toFixed(1) + " m² → " + this.redAfterM2.toFixed(1) + " m² with the load"
     }
     this.card.setStatus(status)
     this.card.showHeightCm(this.eyeHeight * 100)

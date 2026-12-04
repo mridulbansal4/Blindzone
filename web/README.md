@@ -4,7 +4,7 @@ A browser companion to the BlindZone Lens. It runs the **same engine**: `src/mai
 
 It is two things on one page:
 
-1. **A landing page** in the Parktrace editorial style (warm cream canvas, ink pill buttons, floating nav, circular feature cards), with the live 3D scene running inside the hero frame.
+1. **A landing page** in a warm editorial style (cream canvas, ink pill buttons, floating nav, circular feature cards), with the live 3D scene running inside the hero frame.
 2. **An interactive demo** with one control: four chapters (Blind area, Walk in, Driver's eyes, Load). Each chapter shows at most one extra control, only where it matters (the eye-height slider, the load switch).
 
 Everything in the 3D scene is drawn in code (concrete floor, paint, hazard chevrons, decals, pallets, cardboard, walls), so there are no image files or licences to track.

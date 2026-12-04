@@ -95,8 +95,15 @@ function recompute() {
   world.paintZone(grid)
 }
 const m2 = (level: number, g: BlindGrid = grid) => areaOfLevel(g, level).toFixed(1) + " m²"
+const redCache = new Map<string, number>()
 function redWith(load: boolean): number {
-  return areaOfLevel(computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load }), DEFAULT_GRID), ZONE_RED)
+  const key = state.eyeHeight.toFixed(2) + (load ? "L" : "")
+  let v = redCache.get(key)
+  if (v === undefined) {
+    v = areaOfLevel(computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load }), DEFAULT_GRID), ZONE_RED)
+    redCache.set(key, v)
+  }
+  return v
 }
 
 // ---------- chime (WebAudio: two soft bells, E6 then C6, like the Lens) ----------
@@ -182,7 +189,7 @@ const CHAPTERS = [
     kicker: "Chapter 4 · Load on the forks",
     title: "A load blocks the forward view",
     body: () =>
-      `With a 1.8 m pallet load, red grows from <b>${redWith(false).toFixed(1)} to ${redWith(true).toFixed(1)} m²</b>. That's why OSHA says drive with the load trailing.`,
+      `With a 1.8 m pallet load, red inside the 12 m zone grows from <b>${redWith(false).toFixed(1)} to ${redWith(true).toFixed(1)} m²</b>. That's why OSHA says drive with the load trailing.`,
     enter: () => {
       state.view = "orbit"
       if (!state.loadOn) setLoad(true)
@@ -233,14 +240,18 @@ function wireExtra() {
 }
 
 // ---------- landing <-> demo ----------
+let returnFocus: HTMLElement | null = null
 function openDemo(chapter: number) {
+  returnFocus = document.activeElement as HTMLElement | null
   state.inDemo = true
   orbit.autoRotate = false
   ui.demo.hidden = false
   ui.landing.setAttribute("aria-hidden", "true")
+  ui.landing.inert = true
   document.body.style.overflow = "hidden"
   ui.viewport.appendChild(canvas)
   showChapter(chapter)
+  ui.chapters[state.chapter].focus()
   if (location.hash !== "#demo") history.pushState({ demo: true }, "", "#demo")
 }
 function closeDemo(fromHistory = false) {
@@ -249,7 +260,9 @@ function closeDemo(fromHistory = false) {
   ui.demo.hidden = true
   ui.toast.hidden = true
   ui.landing.removeAttribute("aria-hidden")
+  ui.landing.inert = false
   document.body.style.overflow = ""
+  returnFocus?.focus()
   ui.stage.prepend(canvas)
   if (state.loadOn) setLoad(false)
   orbit.enabled = false
@@ -393,8 +406,10 @@ function showToast(level: number, x: number, z: number) {
     void ui.toast.offsetWidth
     ui.toast.style.animation = ""
   }
-  ui.toastHead.textContent = head
-  ui.toastWhere.textContent = whereRelative(x, z)
+  // Only touch the live region when the words change, so screen readers aren't flooded every frame.
+  const where = whereRelative(x, z)
+  if (ui.toastHead.textContent !== head) ui.toastHead.textContent = head
+  if (ui.toastWhere.textContent !== where) ui.toastWhere.textContent = where
 }
 
 // ---------- frame loop ----------
@@ -476,7 +491,7 @@ function tick() {
   state.prevLevel = level
   showToast(level, w.x, w.z)
 
-  world.update(t, state.view === "walk" ? level : ZONE_CLEAR)
+  world.update(t, state.view === "walk" ? level : ZONE_CLEAR, reducedMotion)
   renderer.render(scene, camera)
 }
 

@@ -45,6 +45,8 @@ export class BlindZoneTestKit {
     this.ctl.setTestPosition(null)
     this.ctl.setLoad(false)
     this.ctl.setEyeHeight(1.9)
+    // Keep the card's slider in step with the state (0.5 = 190 cm).
+    if (this.card.heightSlider) this.card.heightSlider.currentValue = 0.5
     this.ctl.reset()
     await sleep(200)
   }

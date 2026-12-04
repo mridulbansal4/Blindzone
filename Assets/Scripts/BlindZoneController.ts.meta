@@ -34,7 +34,6 @@
     markedRing: false
     ringMaterial: false
     standIn: false
-    textureSize: false
     walkIn: false
     zoneMaterial: false
     zonePlane: false
@@ -56,7 +55,6 @@
       walkIn: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
       driversEyes: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
       card: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
-      textureSize: !<float> 120.000000
   ScriptTypes:
     -
       {}
@@ -70,4 +68,3 @@
     - // @input AssignableType_2 walkIn
     - // @input AssignableType_3 driversEyes
     - // @input AssignableType_4 card
-    - '// @input float textureSize = 120 {"hint":"Texture resolution = grid cells per side (12 m / 10 cm = 120)"}'
