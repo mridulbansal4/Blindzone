@@ -58,6 +58,10 @@ export class ControlCard extends BaseScriptComponent {
   dropCm: number = 25
 
   @input
+  @hint("Sideways offset, cm (negative = left), so the card never covers the floor straight ahead")
+  lateralCm: number = -12
+
+  @input
   @hint("Card re-centres when it drifts this far from its target, cm")
   followSlackCm: number = 20
 
@@ -91,6 +95,10 @@ export class ControlCard extends BaseScriptComponent {
   }
   setHeightCm(cm: number): void {
     this.onHeightChanged(cm)
+    this.showHeightCm(cm)
+  }
+
+  showHeightCm(cm: number): void {
     if (this.heightLabel) this.heightLabel.text = "Driver eye height  " + Math.round(cm) + " cm"
   }
 
@@ -133,7 +141,11 @@ export class ControlCard extends BaseScriptComponent {
     f = new vec3(f.x, 0, f.z)
     if (f.length < 1e-4) f = new vec3(0, 0, -1)
     f = f.normalize()
-    const pos = cam.add(f.uniformScale(this.distanceCm)).add(new vec3(0, -this.dropCm, 0))
+    const right = new vec3(-f.z, 0, f.x)
+    const pos = cam
+      .add(f.uniformScale(this.distanceCm))
+      .add(right.uniformScale(this.lateralCm))
+      .add(new vec3(0, -this.dropCm, 0))
     const toCam = cam.sub(pos).normalize()
     return { pos: pos, rot: quat.lookAt(toCam, vec3.up()) }
   }

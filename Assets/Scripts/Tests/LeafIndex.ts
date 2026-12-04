@@ -6,6 +6,9 @@ import { DC3_DriversEyes } from "./DC3_DriversEyes"
 import { DC4_Reset } from "./DC4_Reset"
 import { DC5_Load } from "./DC5_Load"
 import { DC6_Height } from "./DC6_Height"
+import { SHOT_DriversEyes } from "./ScreenshotDriversEyes"
+import { SHOT_Load } from "./ScreenshotLoad"
+import { SHOT_Zone } from "./ScreenshotStates"
 
 /** One LEAF scenario per done criterion in devpost/design-brief.md. */
 @component
@@ -18,5 +21,9 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "DC4_Reset", typename: DC4_Reset.getTypeName() },
     { id: "DC5_Load", typename: DC5_Load.getTypeName() },
     { id: "DC6_Height", typename: DC6_Height.getTypeName() },
+    // Screenshot helpers (not tests): leave the Lens in a state for docs/screens.
+    { id: "SHOT_Zone", typename: SHOT_Zone.getTypeName() },
+    { id: "SHOT_DriversEyes", typename: SHOT_DriversEyes.getTypeName() },
+    { id: "SHOT_Load", typename: SHOT_Load.getTypeName() },
   ]
 }

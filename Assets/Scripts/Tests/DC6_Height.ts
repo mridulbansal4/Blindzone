@@ -12,11 +12,15 @@ export class DC6_Height extends Scenario {
     await k.clean()
     await k.press("Show button")
 
-    k.card.setHeightCm(175)
-    await sleep(300)
+    // Move the card's UI Kit slider end to end (0 = 175 cm, 1 = 205 cm); this goes through the
+    // same onValueChange path a pinch-drag does.
+    const slider = k.card.heightSlider
+    expect(slider !== undefined && slider !== null).toBe(true)
+    slider.currentValue = 0
+    await sleep(500)
     const low = k.state()
-    k.card.setHeightCm(205)
-    await sleep(300)
+    slider.currentValue = 1
+    await sleep(500)
     const high = k.state()
     print("[LEAF] DC6 175cm " + JSON.stringify(low) + " 205cm " + JSON.stringify(high))
     expect(low.eyeHeightCm).toBe(175)

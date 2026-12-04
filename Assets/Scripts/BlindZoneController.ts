@@ -244,6 +244,10 @@ export class BlindZoneController extends BaseScriptComponent {
     // Nearest filtering keeps each 10 cm cell a crisp square.
     if (pass.samplers && pass.samplers.baseTex) pass.samplers.baseTex.filtering = FilteringMode.Nearest
     pass.twoSided = true
+    // Alpha-blended so clear cells (alpha 0) vanish in Preview as well as on the additive display;
+    // no depth write so the label and ring drawn on top never z-fight with it.
+    pass.blendMode = BlendMode.Normal
+    pass.depthWrite = false
   }
 
   /** One pixel per cell. Additive display: clear and occupied cells are black + alpha 0 = invisible. */
@@ -346,8 +350,8 @@ export class BlindZoneController extends BaseScriptComponent {
     if (this.redBeforeM2 > 0 || this.redAfterM2 > 0) {
       status = "Red: " + this.redBeforeM2.toFixed(1) + " m² → " + this.redAfterM2.toFixed(1) + " m²"
     }
-    status += "\nDriver eye height " + Math.round(this.eyeHeight * 100) + " cm"
     this.card.setStatus(status)
+    this.card.showHeightCm(this.eyeHeight * 100)
   }
 }
 

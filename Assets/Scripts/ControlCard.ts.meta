@@ -36,6 +36,7 @@
     followSlackCm: false
     heightLabel: false
     heightSlider: false
+    lateralCm: false
     loadButton: false
     loadLabel: false
     resetButton: false
@@ -64,6 +65,7 @@
       statusText: !<reference.Text> 00000000-0000-0000-0000-000000000000
       distanceCm: !<float> 55.000000
       dropCm: !<float> 25.000000
+      lateralCm: !<float> -20.000000
       followSlackCm: !<float> 20.000000
   ScriptTypes:
     -
@@ -82,4 +84,5 @@
     - // @input Component.Text statusText
     - '// @input float distanceCm = 55 {"hint":"Distance ahead of the eyes, cm"}'
     - '// @input float dropCm = 25 {"hint":"Drop below eye level, cm"}'
+    - '// @input float lateralCm = -12 {"hint":"Sideways offset, cm (negative = left), so the card never covers the floor straight ahead"}'
     - '// @input float followSlackCm = 20 {"hint":"Card re-centres when it drifts this far from its target, cm"}'
