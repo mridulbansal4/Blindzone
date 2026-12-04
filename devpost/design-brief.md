@@ -7,7 +7,7 @@ status: approved
 <!-- Filled in by plan-lens from the learner's interview answers (prep notes of Nov 24, scope cut of Dec 5). Values the learner didn't choose are marked (default). -->
 
 ## The one spatial moment
-Ravi, on his second day in a warehouse, walks behind a parked forklift. The floor under his feet turns red and a soft chime plays: "Driver can't see you here · 3.1 m behind the counterweight." He pinches **Driver's eyes** and is in the seat: the spot he just stood on is hidden behind the counterweight.
+Ravi, on his second day in a warehouse, walks past the front of a parked forklift. He steps into a red strip fanning out across the floor from the mast, and a soft chime plays: "Driver can't see you here · 3.1 m in front of the forks." He pinches **Driver's eyes** and is in the seat: the spot he just stood on is hidden behind the mast upright.
 
 ## Why it belongs on glasses
 - Uses: **draws in the world** (the blind area is painted on the real floor around the real machine, at real size), **shares your view** (the Driver's eyes swap puts you at the driver's eye point), and **leaves your body free** (you learn it by walking it, hands free).
@@ -21,8 +21,8 @@ Ravi, on his second day in a warehouse, walks behind a parked forklift. The floo
 ## Where things live
 - Where the user is looking during the main task: down at the floor 1–3 m ahead of them, and at the forklift as they walk around it.
 - **Forklift (stand-in)**: on the floor about 3 m in front of the start point (default), facing left to right across the user's view (default). Real size of a 5,000 lb sit-down counterbalance truck: 229 cm from the counterweight to the fork face, 117 cm wide, mast 213 cm tall, overhead guard 211 cm tall, forks 107 cm long (default fork length).
-- **Blind area**: painted flat on the floor, 0.5 cm above it, covering 8 m × 8 m centred on the forklift, in 10 cm cells. Red = a 1.5 m-tall person standing there can't be seen by the driver; amber = a 0.9 m-tall target (a crouching worker, a child, a pallet) is hidden but a 1.5 m one is visible; no colour = visible. Bright colours only, because the display is additive.
-- **Floor label**: lies on the floor about 40 cm ahead of the user's feet, readable when looking down, text about 6 cm tall (default). Says "Driver can't see you here" (red) or "Driver can't see low objects here" (amber), plus the distance to the machine, e.g. "3.1 m behind the counterweight".
+- **Blind area**: painted flat on the floor, 0.5 cm above it, covering 8 m × 8 m centred on the forklift, in 10 cm cells. The three colours are NIOSH's three blind-area target heights: red = a point 1.5 m above the floor is hidden from the driver (a standing adult can't be seen); amber = 0.9 m is hidden (a crouching worker); dim yellow = only the floor is hidden (feet, dropped items, someone who has fallen); no colour = visible. Bright colours only, because the display is additive. The zone is computed by casting a ray from the driver's eye to every cell at each height, against the forklift's parts (counterweight, body, seat back, overhead-guard posts, mast uprights, lift cylinder, carriage, forks).
+- **Floor label**: lies on the floor about 40 cm ahead of the user's feet, readable when looking down, text about 6 cm tall (default). Says "Driver can't see you here" (red), "Driver can't see you if you crouch" (amber) or "Driver can't see the floor here" (yellow), plus where you are relative to the machine, e.g. "3.1 m in front of the forks".
 - **Control card**: small UI Kit card about 55 cm ahead of the user, 25 cm below eye level (default), facing the user. Three big buttons: **Show blind area**, **Driver's eyes**, **Reset**. Stretch: a driver-height slider.
 - **Driver eye point**: 190 cm above the floor (default; parametric, slider range 175–205 cm), above the seat behind the mast.
 
@@ -30,37 +30,39 @@ Ravi, on his second day in a warehouse, walks behind a parked forklift. The floo
 - Show blind area: pinch the button on the control card (toggles the zone on and off).
 - Driver's eyes: pinch the button to swap to the driver's eye point; pinch it again ("Back to my spot") to return to where you stood.
 - Reset: pinch to hide the zone and return to the start point.
-- Stretch: drag the driver-height slider. Stretch 2: grab a mirror from a small rack beside the forklift and drag it onto the overhead guard (it snaps within 10 cm).
+- Stretch: pinch **Load on forks** to put a 1.2 m × 1.0 m pallet load (1.6 m tall overall, default) on the lowered forks; the zone recomputes. Stretch 2: drag the driver-height slider.
 - Targets are big and highlight when aimed at.
 - Voice: none.
 
 ## When things show
 - Blind area: shows after **Show blind area** is pinched; hides when it's pinched again or on **Reset**.
-- Floor label: shows only while the user is standing in a red or amber cell; hides as soon as they step out.
-- Chime: plays once each time the user steps from clear into red or amber, not continuously.
+- Floor label: shows only while the user is standing in a coloured cell; hides as soon as they step out.
+- Chime: plays once each time the user steps into red or amber from a lower level, not continuously.
 - Control card: always available, dimmed until the user looks down toward it (default).
 - If something needs attention out of view: the chime is spatial and comes from the nearest red edge (default). Edge arrow: out of scope for this version.
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
-1. Pinching **Show blind area** colours the floor within 1 s: red behind the counterweight and in front of the mast, amber at the edges of the red.
-2. Walking (WASD) to a marked point 3 m behind the counterweight plays the chime once and shows "Driver can't see you here" with the distance on the floor ahead of you; stepping back out hides the label.
+1. Pinching **Show blind area** colours the floor within 1 s: red strips fan out from the mast uprights and overhead-guard posts, and a yellow band rings the machine where only the floor is hidden.
+2. Walking (WASD) to a marked point about 3 m in front of the forks, inside a mast strip, plays the chime once and shows "Driver can't see you here" with the distance on the floor ahead of you; stepping back out hides the label.
 3. Pinching **Driver's eyes** puts the view at the driver's eye point; the spot you just stood on is hidden behind the machine. Pinching again returns you to your spot.
 4. Pinching **Reset** hides the zone and returns you to the start point.
-5. (Stretch) Moving the driver-height slider from 175 cm to 205 cm visibly changes the red area.
-6. (Stretch) Snapping the mirror onto the overhead guard shrinks the red area, and a counter shows how many m² it removed.
+5. (Stretch) Pinching **Load on forks** puts the pallet load on the forks and the red area ahead of the forklift grows, with a counter showing the red area in m² before and after. (US OSHA 1910.178(n)(6) requires driving with the load trailing when it blocks the forward view.)
+6. (Stretch) Moving the driver-height slider from 175 cm to 205 cm visibly changes the coloured area.
 
 ## Out of scope
 - Recognising a real forklift or a real floor (stand-in machine and floor).
 - Moving machines and loads on raised forks.
 - Saving anything between sessions; more than one person.
 - Edge arrows.
+- Mirrors (cut for time).
 - Any claim that the clear area is "safe". BlindZone is a training aid, not a safety certification.
 
 ## Risks and open questions
 - The zone is about 8 m wide, far wider than the glasses' 32° view. The design relies on the user looking down at their feet and on the floor label; how this feels on real glasses is unproven.
 - One fixed driver eye point (default). Real drivers move their head; ISO 13564-1's test method uses a range of eye positions. Shown as a parametric default, not a measured truth.
-- The computed zone is proven by unit tests against closed-form shadow geometry, not against a measured forklift.
+- The computed zone is proven by unit tests against closed-form shadow geometry, not against a measured forklift. The forklift's part sizes beyond the published overall dimensions are defaults.
+- Amended before any code (Dec 5): working through the geometry showed that a counterweight below the driver's eye can't hide a standing adult 3 m behind it, so the story moved to the mast strips, which are the real long blind areas on a counterbalance forklift. Mirror swapped for the load-on-forks stretch.
 - Feel on real glasses (comfort walking around a real machine) is unproven.
 
 ## Build notes for CLAD
