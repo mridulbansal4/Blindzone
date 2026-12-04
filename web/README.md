@@ -2,7 +2,12 @@
 
 A browser companion to the BlindZone Lens. It runs the **same engine**: `src/main.ts` imports `computeBlindGrid`, `levelAt`, `headlineFor`, `whereRelative`, `shouldChime` and the forklift's boxes straight from [`../Assets/Scripts/core/`](../Assets/Scripts/core). Nothing about the blind area is re-implemented here, so the numbers match the Lens and the unit tests: red 18.1 m² by default, 24.3 m² with the load, and a yellow band of 10.5 → 5.5 m² from a 175 to a 205 cm eye height.
 
-It opens on a landing page with a **60-second guided tour** (the forklift → its blind area → walk into the red → the driver's seat → add a load → your turn), then free exploring. Everything you see is drawn in code: the concrete floor with saw-cut joints, tyre scuffs and painted walkway, the forklift's paint, hazard chevrons and capacity decal, pallets and cardboard, corrugated walls. No image files, no licences to track.
+It is two things on one page:
+
+1. **A landing page** in the Parktrace editorial style (warm cream canvas, ink pill buttons, floating nav, circular feature cards), with the live 3D scene running inside the hero frame.
+2. **An interactive demo** with one control: four chapters (Blind area, Walk in, Driver's eyes, Load). Each chapter shows at most one extra control, only where it matters (the eye-height slider, the load switch).
+
+Everything in the 3D scene is drawn in code (concrete floor, paint, hazard chevrons, decals, pallets, cardboard, walls), so there are no image files or licences to track.
 
 What you can do:
 - **Overview**: orbit the forklift stand-in and see the blind area on the floor (red = a standing adult is hidden, amber = a crouching worker, yellow = only the floor).

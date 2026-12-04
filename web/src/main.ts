@@ -1,5 +1,5 @@
 /**
- * BlindZone web explorer.
+ * BlindZone web: a landing page with a live 3D hero, and a four-chapter interactive demo.
  *
  * The blind-area maths is NOT re-implemented here: it is the same pure-TypeScript engine the Lens
  * uses, imported from ../../Assets/Scripts/core. The scene uses the engine's frame directly:
@@ -15,57 +15,34 @@ import { buildWorld } from "./world"
 
 // ---------- DOM ----------
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
-const canvas = $<HTMLCanvasElement>("scene")
 const ui = {
-  hero: $("hero"),
-  startTour: $<HTMLButtonElement>("startTour"),
-  explore: $<HTMLButtonElement>("explore"),
-  openTour: $<HTMLButtonElement>("openTour"),
-  openHelp: $<HTMLButtonElement>("openHelp"),
-  help: $<HTMLDialogElement>("help"),
-  tour: $("tour"),
-  tourDots: $("tourDots"),
-  tourStep: $("tourStep"),
-  tourTitle: $("tourTitle"),
-  tourBody: $("tourBody"),
-  tourBack: $<HTMLButtonElement>("tourBack"),
-  tourNext: $<HTMLButtonElement>("tourNext"),
-  tourSkip: $<HTMLButtonElement>("tourSkip"),
-  panel: $("panel"),
-  collapse: $<HTMLButtonElement>("collapse"),
-  modeOrbit: $<HTMLButtonElement>("modeOrbit"),
-  modeWalk: $<HTMLButtonElement>("modeWalk"),
-  zone: $<HTMLButtonElement>("btnZone"),
-  marked: $<HTMLButtonElement>("btnMarked"),
-  eyes: $<HTMLButtonElement>("btnEyes"),
-  load: $<HTMLButtonElement>("btnLoad"),
-  eye: $<HTMLInputElement>("eye"),
-  eyeVal: $("eyeVal"),
-  aRed: $("aRed"),
-  aAmber: $("aAmber"),
-  aFloor: $("aFloor"),
-  delta: $("delta"),
-  hint: $("hint"),
+  landing: $("landing"),
+  stage: $("stage"),
+  demo: $("demo"),
+  viewport: $("viewport"),
+  back: $<HTMLButtonElement>("back"),
   toast: $("toast"),
   toastHead: $("toastHead"),
   toastWhere: $("toastWhere"),
   joy: $("joy"),
   joyNub: $("joyNub"),
+  capKicker: $("capKicker"),
+  capTitle: $("capTitle"),
+  capBody: $("capBody"),
+  extra: $("extra"),
+  chapters: [...document.querySelectorAll<HTMLButtonElement>("#chapters button")],
 }
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const touch = window.matchMedia("(pointer: coarse)").matches
 
 // ---------- state ----------
 const WALK_EYE = 1.6 // m, a standing adult
-type Phase = "hero" | "tour" | "explore"
 const state = {
-  phase: "hero" as Phase,
-  zoneOn: true,
+  inDemo: false,
+  chapter: 0,
   loadOn: false,
   eyeHeight: FORKLIFT.eyeHeightDefault,
-  mode: "orbit" as "orbit" | "walk",
-  driver: false,
-  // The walker starts where the Lens user does: 3 m from the truck's side, facing it, forks to the right.
+  view: "orbit" as "orbit" | "walk" | "driver",
   walker: { x: -3, z: 0, yaw: -Math.PI / 2, pitch: -0.25 },
   prevLevel: ZONE_CLEAR,
 }
@@ -73,32 +50,36 @@ let grid: BlindGrid = computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeigh
 const marked = redStripCenterAt(grid, MARKED_POINT_Z) ?? { x: 0.6, z: MARKED_POINT_Z }
 
 // ---------- renderer, camera, world ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+const canvas = renderer.domElement
+canvas.setAttribute("aria-label", "3D view of a forklift in a warehouse with its blind area painted on the floor")
+ui.stage.prepend(canvas)
+
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200)
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200)
 const orbit = new OrbitControls(camera, canvas)
 orbit.enableDamping = true
 orbit.maxPolarAngle = Math.PI * 0.47
 orbit.minDistance = 2.5
 orbit.maxDistance = 22
-orbit.autoRotateSpeed = 0.6
+orbit.autoRotateSpeed = 0.8
+orbit.enabled = false
 const world = buildWorld(scene, renderer)
 world.setMarked(marked.x, marked.z)
 
-// Camera poses (engine frame).
 const POSE = {
-  hero: { pos: new THREE.Vector3(-7.5, 6.5, -6.5), target: new THREE.Vector3(0.3, 0.6, 1.6) },
-  truck: { pos: new THREE.Vector3(-4.6, 2.9, -4.0), target: new THREE.Vector3(0, 1.0, 0.3) },
+  hero: { pos: new THREE.Vector3(-8.5, 7.5, -6.5), target: new THREE.Vector3(0.3, 0.3, 2.0) },
   zone: { pos: new THREE.Vector3(-8.2, 9.2, -3.2), target: new THREE.Vector3(0.3, 0, 2.6) },
   load: { pos: new THREE.Vector3(-6.2, 6.6, -0.2), target: new THREE.Vector3(0, 0.3, 3.4) },
 }
 camera.position.copy(POSE.hero.pos)
 orbit.target.copy(POSE.hero.target)
+orbit.update()
 
 type Fly = { fromPos: THREE.Vector3; fromT: THREE.Vector3; toPos: THREE.Vector3; toT: THREE.Vector3; t: number; dur: number }
 let fly: Fly | null = null
-function flyTo(p: { pos: THREE.Vector3; target: THREE.Vector3 }, dur = 1.3) {
+function flyTo(p: { pos: THREE.Vector3; target: THREE.Vector3 }, dur = 1.2) {
   if (reducedMotion) {
     camera.position.copy(p.pos)
     orbit.target.copy(p.target)
@@ -112,10 +93,8 @@ function flyTo(p: { pos: THREE.Vector3; target: THREE.Vector3 }, dur = 1.3) {
 function recompute() {
   grid = computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load: state.loadOn }), DEFAULT_GRID)
   world.paintZone(grid)
-  ui.aRed.textContent = areaOfLevel(grid, ZONE_RED).toFixed(1) + " m²"
-  ui.aAmber.textContent = areaOfLevel(grid, ZONE_AMBER).toFixed(1) + " m²"
-  ui.aFloor.textContent = areaOfLevel(grid, ZONE_FLOOR).toFixed(1) + " m²"
 }
+const m2 = (level: number, g: BlindGrid = grid) => areaOfLevel(g, level).toFixed(1) + " m²"
 function redWith(load: boolean): number {
   return areaOfLevel(computeBlindGrid(forkliftScene({ eyeHeight: state.eyeHeight, load }), DEFAULT_GRID), ZONE_RED)
 }
@@ -143,220 +122,168 @@ function chime() {
   }
 }
 
-// ---------- modes ----------
-const driverLook = { yaw: Math.PI, pitch: -0.22 }
-let savedOrbit: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null
-let savedMode: "orbit" | "walk" = "orbit"
+// ---------- chapters ----------
+const driverLook = { yaw: Math.PI, pitch: -0.45 }
 let walkTarget: { x: number; z: number } | null = null
 
-function setMode(m: "orbit" | "walk") {
-  if (state.driver) exitDriver()
-  state.mode = m
-  ui.modeOrbit.classList.toggle("is-on", m === "orbit")
-  ui.modeWalk.classList.toggle("is-on", m === "walk")
-  ui.modeOrbit.setAttribute("aria-pressed", String(m === "orbit"))
-  ui.modeWalk.setAttribute("aria-pressed", String(m === "walk"))
-  orbit.enabled = m === "orbit" && state.phase === "explore"
-  if (m === "walk" && touch && window.innerWidth <= 640) setCollapsed(true)
-  refresh()
-}
-
-function enterDriver() {
-  savedMode = state.mode
-  savedOrbit = { pos: camera.position.clone(), target: orbit.target.clone() }
-  state.driver = true
-  fly = null
-  driverLook.yaw = Math.PI // along the forks
-  driverLook.pitch = -0.22
-  orbit.enabled = false
-  refresh()
-}
-function exitDriver() {
-  state.driver = false
-  if (savedMode === "orbit" && savedOrbit) {
-    camera.position.copy(savedOrbit.pos)
-    orbit.target.copy(savedOrbit.target)
-  }
-  state.mode = savedMode
-  orbit.enabled = state.mode === "orbit" && state.phase === "explore"
-  refresh()
-}
-
-function setZone(on: boolean) {
-  state.zoneOn = on
-  world.zone.visible = on
-  refresh()
-}
 function setLoad(on: boolean) {
-  if (on === state.loadOn) return
-  const before = areaOfLevel(grid, ZONE_RED)
   state.loadOn = on
   world.loadMesh.visible = on
   recompute()
-  const after = areaOfLevel(grid, ZONE_RED)
-  ui.delta.hidden = false
-  ui.delta.textContent = "Red area " + before.toFixed(1) + " → " + after.toFixed(1) + " m²" + (on ? " with a 1.8 m load on the forks." : " without the load.")
-  refresh()
-}
-function standOnMarked() {
-  if (state.driver) exitDriver()
-  setMode("walk")
-  state.walker.x = marked.x
-  state.walker.z = marked.z
-  state.walker.yaw = Math.atan2(marked.x, marked.z) // face the truck (forward = (-sin yaw, -cos yaw))
-  state.walker.pitch = -0.42
-  walkTarget = null
 }
 
-// ---------- UI refresh ----------
-function setPressed(b: HTMLButtonElement, on: boolean) {
-  b.setAttribute("aria-pressed", String(on))
-}
-function refresh() {
-  setPressed(ui.zone, state.zoneOn)
-  setPressed(ui.eyes, state.driver)
-  setPressed(ui.load, state.loadOn)
-  ui.eyes.lastChild!.textContent = state.driver ? "Back to my spot" : "Driver's eyes"
-  world.you.visible = state.mode === "orbit" || state.driver
-  ui.hint.textContent = state.driver
-    ? "You're in the driver's seat, eyes " + Math.round(state.eyeHeight * 100) + " cm up. Drag to look. The figure is where you stood."
-    : state.mode === "walk"
-      ? touch
-        ? "Use the stick to walk and drag to look. Tap the floor to walk there."
-        : "W A S D or arrow keys to walk, drag to look, click the floor to walk there."
-      : "Drag to orbit, scroll or pinch to zoom."
-  ui.joy.hidden = !(touch && state.mode === "walk" && !state.driver && state.phase !== "hero")
-  layout()
+function legendHTML() {
+  const chip = (c: string, label: string, v: string) => `<span class="chip"><i style="background:${c}"></i>${label} <b>${v}</b></span>`
+  return `<div class="legend">${chip("var(--red)", "Standing adult hidden", m2(ZONE_RED))}${chip("var(--amber)", "Crouching", m2(ZONE_AMBER))}${chip("var(--yellow)", "Only the floor", m2(ZONE_FLOOR))}</div>`
 }
 
-function setCollapsed(c: boolean) {
-  ui.panel.classList.toggle("is-collapsed", c)
-  ui.collapse.textContent = c ? "+" : "–"
-  ui.collapse.setAttribute("aria-expanded", String(!c))
-  layout()
-}
-
-// ---------- tour ----------
-interface Step {
-  title: string
-  body: () => string
-  apply: () => void
-}
-const STEPS: Step[] = [
+const CHAPTERS = [
   {
-    title: "This is a 5,000 lb forklift.",
-    body: () => "A real-size stand-in for a sit-down counterbalance truck. The driver sits behind the mast, eyes <b>1.9 m</b> up.",
-    apply: () => {
-      setMode("orbit")
-      setZone(false)
-      setLoad(false)
-      flyTo(POSE.truck)
-    },
-  },
-  {
-    title: "Its blind area, at real size.",
-    body: () =>
-      "Every 10 cm of floor gets a sight line from the driver's eye. <b style='color:var(--red)'>Red</b>: a standing adult is hidden. <b style='color:var(--amber)'>Amber</b>: someone crouching. <b style='color:var(--yellow)'>Yellow</b>: only the floor.",
-    apply: () => {
-      setMode("orbit")
-      setZone(true)
-      setLoad(false)
+    kicker: "Chapter 1 · Blind area",
+    title: "Where the driver can't see",
+    body: () => "Every 10 cm of floor is tested with a sight line from the driver's eye. Drag to look around.",
+    enter: () => {
+      state.view = "orbit"
+      if (state.loadOn) setLoad(false)
       flyTo(POSE.zone)
     },
+    extra: () => legendHTML(),
   },
   {
-    title: "Walk into the red.",
-    body: () => "You're on the marked point, <b>" + whereRelative(marked.x, marked.z) + "</b>. Hear the chime? The driver can't see you here.",
-    apply: () => {
-      setZone(true)
-      setLoad(false)
-      state.prevLevel = ZONE_CLEAR
-      standOnMarked()
-    },
-  },
-  {
-    title: "Now sit in the driver's seat.",
-    body: () => "From up here the <b>mast upright and lift cylinder</b> hide the spot you were standing on. The red strips sit right behind them. Drag to look around.",
-    apply: () => {
-      if (!state.driver) enterDriver()
-    },
-  },
-  {
-    title: "Add a load on the forks.",
+    kicker: "Chapter 2 · Walk in",
+    title: "You're standing in a mast strip",
     body: () =>
-      "A 1.8 m pallet load blocks the forward view: red grows from <b>" + redWith(false).toFixed(1) + " to " + redWith(true).toFixed(1) + " m²</b>. That's why OSHA says drive with the load trailing.",
-    apply: () => {
-      if (state.driver) exitDriver()
-      setMode("orbit")
-      setZone(true)
-      setLoad(true)
+      `<b>${whereRelative(marked.x, marked.z)}</b>. The driver can't see you here. ` +
+      (touch ? "Walk with the stick and drag to look." : "Walk with W A S D and drag to look.") +
+      " Step out and the warning goes.",
+    enter: () => {
+      if (state.loadOn) setLoad(false)
+      state.view = "walk"
+      state.walker = { x: marked.x, z: marked.z, yaw: Math.atan2(marked.x, marked.z), pitch: -0.42 }
+      state.prevLevel = ZONE_CLEAR
+      walkTarget = null
+    },
+    extra: () => "",
+  },
+  {
+    kicker: "Chapter 3 · Driver's eyes",
+    title: "From the driver's seat",
+    body: () => "The spot you stood on is hidden behind the mast and the lift cylinder. That's why the red strips are there. Drag to look around.",
+    enter: () => {
+      if (state.loadOn) setLoad(false)
+      state.view = "driver"
+      driverLook.yaw = Math.PI
+      driverLook.pitch = -0.45 // look down the forks so the strips behind the mast are in view
+    },
+    extra: () =>
+      `<label class="slider">Driver eye height <input type="range" id="eye" min="175" max="205" step="1" value="${Math.round(state.eyeHeight * 100)}" /><b id="eyeVal">${Math.round(state.eyeHeight * 100)} cm</b></label>`,
+  },
+  {
+    kicker: "Chapter 4 · Load on the forks",
+    title: "A load blocks the forward view",
+    body: () =>
+      `With a 1.8 m pallet load, red grows from <b>${redWith(false).toFixed(1)} to ${redWith(true).toFixed(1)} m²</b>. That's why OSHA says drive with the load trailing.`,
+    enter: () => {
+      state.view = "orbit"
+      if (!state.loadOn) setLoad(true)
       flyTo(POSE.load)
     },
-  },
-  {
-    title: "Your turn.",
-    body: () => "Walk anywhere, change the driver's height, toggle the load. This is the same engine the SPECS Lens runs. <b>A training aid: it never says a spot is safe.</b>",
-    apply: () => {
-      if (state.driver) exitDriver()
-      setMode("orbit")
-      setLoad(false)
-      setZone(true)
-      flyTo(POSE.zone)
-    },
+    extra: () =>
+      `<button class="toggle" id="loadToggle" aria-pressed="${state.loadOn}"><span class="toggle__track"></span>Load on the forks</button>`,
   },
 ]
-let step = 0
-ui.tourDots.innerHTML = STEPS.map(() => "<i></i>").join("")
 
-function showStep(i: number) {
-  step = Math.max(0, Math.min(STEPS.length - 1, i))
-  const s = STEPS[step]
-  s.apply()
-  ui.tourStep.textContent = "Step " + (step + 1) + " of " + STEPS.length
-  ui.tourTitle.textContent = s.title
-  ui.tourBody.innerHTML = s.body()
-  ui.tourBack.style.visibility = step === 0 ? "hidden" : "visible"
-  ui.tourNext.textContent = step === STEPS.length - 1 ? "Start exploring" : "Next"
-  ;[...ui.tourDots.children].forEach((d, k) => d.classList.toggle("is-done", k <= step))
-  refresh()
+function showChapter(i: number) {
+  state.chapter = Math.max(0, Math.min(CHAPTERS.length - 1, i))
+  const c = CHAPTERS[state.chapter]
+  c.enter()
+  ui.capKicker.textContent = c.kicker
+  ui.capTitle.textContent = c.title
+  ui.capBody.innerHTML = c.body()
+  ui.extra.innerHTML = c.extra()
+  ui.chapters.forEach((b, k) => {
+    b.classList.toggle("is-on", k === state.chapter)
+    b.setAttribute("aria-current", k === state.chapter ? "step" : "false")
+  })
+  orbit.enabled = state.view === "orbit"
+  ui.joy.hidden = !(touch && state.view === "walk")
+  wireExtra()
+  layout()
 }
 
-function startTour() {
-  state.phase = "tour"
-  orbit.autoRotate = false
-  orbit.enabled = false
-  ui.hero.hidden = true
-  ui.panel.hidden = true
-  ui.tour.hidden = false
-  showStep(0)
-}
-function startExplore() {
-  state.phase = "explore"
-  orbit.autoRotate = false
-  ui.hero.hidden = true
-  ui.tour.hidden = true
-  ui.panel.hidden = false
-  ui.delta.hidden = true
-  if (state.mode === "orbit" && !state.driver) {
-    orbit.enabled = true
-    flyTo(POSE.zone)
+function wireExtra() {
+  const eye = document.getElementById("eye") as HTMLInputElement | null
+  if (eye) {
+    let timer = 0
+    eye.addEventListener("input", () => {
+      state.eyeHeight = Number(eye.value) / 100
+      document.getElementById("eyeVal")!.textContent = eye.value + " cm"
+      window.clearTimeout(timer)
+      timer = window.setTimeout(recompute, 40)
+    })
   }
-  refresh()
+  const toggle = document.getElementById("loadToggle")
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      setLoad(!state.loadOn)
+      toggle.setAttribute("aria-pressed", String(state.loadOn))
+      ui.capBody.innerHTML = CHAPTERS[3].body()
+    })
+  }
 }
+
+// ---------- landing <-> demo ----------
+function openDemo(chapter: number) {
+  state.inDemo = true
+  orbit.autoRotate = false
+  ui.demo.hidden = false
+  ui.landing.setAttribute("aria-hidden", "true")
+  document.body.style.overflow = "hidden"
+  ui.viewport.appendChild(canvas)
+  showChapter(chapter)
+  if (location.hash !== "#demo") history.pushState({ demo: true }, "", "#demo")
+}
+function closeDemo(fromHistory = false) {
+  state.inDemo = false
+  state.view = "orbit"
+  ui.demo.hidden = true
+  ui.toast.hidden = true
+  ui.landing.removeAttribute("aria-hidden")
+  document.body.style.overflow = ""
+  ui.stage.prepend(canvas)
+  if (state.loadOn) setLoad(false)
+  orbit.enabled = false
+  orbit.autoRotate = !reducedMotion
+  flyTo(POSE.hero, 0.01)
+  layout()
+  if (!fromHistory && location.hash === "#demo") history.back()
+}
+document.querySelectorAll<HTMLElement>("[data-start]").forEach((el) =>
+  el.addEventListener("click", () => openDemo(Number(el.dataset.start) || 0)),
+)
+ui.back.addEventListener("click", () => closeDemo())
+window.addEventListener("popstate", () => {
+  if (state.inDemo && location.hash !== "#demo") closeDemo(true)
+})
+ui.chapters.forEach((b, k) => b.addEventListener("click", () => showChapter(k)))
 
 // ---------- input ----------
 const keys = new Set<string>()
 window.addEventListener("keydown", (e) => {
-  if ((e.target as HTMLElement).tagName === "INPUT") return
-  keys.add(e.key.toLowerCase())
+  if (!state.inDemo || (e.target as HTMLElement).tagName === "INPUT") return
+  const k = e.key.toLowerCase()
+  if (k >= "1" && k <= "4") showChapter(Number(k) - 1)
+  else if (k === "escape") closeDemo()
+  else keys.add(k)
 })
 window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()))
+window.addEventListener("blur", () => keys.clear())
 
 let drag: { x: number; y: number; moved: number } | null = null
 canvas.addEventListener("pointerdown", (e) => {
+  if (!state.inDemo) return
   drag = { x: e.clientX, y: e.clientY, moved: 0 }
   canvas.setPointerCapture(e.pointerId)
-  if (state.phase === "hero") orbit.autoRotate = false
 })
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) return
@@ -365,7 +292,7 @@ canvas.addEventListener("pointermove", (e) => {
   drag.x = e.clientX
   drag.y = e.clientY
   drag.moved += Math.abs(dx) + Math.abs(dy)
-  const look = state.driver ? driverLook : state.mode === "walk" ? state.walker : null
+  const look = state.view === "driver" ? driverLook : state.view === "walk" ? state.walker : null
   if (!look) return
   look.yaw -= dx * 0.004
   look.pitch = Math.max(-1.35, Math.min(1.2, look.pitch - dy * 0.004))
@@ -373,16 +300,16 @@ canvas.addEventListener("pointermove", (e) => {
 canvas.addEventListener("pointerup", (e) => {
   const wasTap = drag !== null && drag.moved < 6
   drag = null
-  if (!wasTap || state.mode !== "walk" || state.driver) return
-  // Tap/click the floor to walk there.
-  const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
+  if (!wasTap || state.view !== "walk") return
+  const r = canvas.getBoundingClientRect()
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
   const ray = new THREE.Raycaster()
   ray.setFromCamera(ndc, camera)
   const hit = ray.intersectObject(world.floor)[0]
   if (hit) walkTarget = { x: hit.point.x, z: hit.point.z }
 })
 
-// Joystick (touch, walk mode)
+// Touch stick (walk chapter only)
 const joy = { x: 0, y: 0, id: -1 }
 function moveJoy(e: PointerEvent) {
   const r = ui.joy.getBoundingClientRect()
@@ -396,7 +323,7 @@ function moveJoy(e: PointerEvent) {
   const dead = Math.hypot(dx, dy) < 0.15
   joy.x = dead ? 0 : dx
   joy.y = dead ? 0 : dy
-  ui.joyNub.style.transform = `translate(${dx * 36}px, ${dy * 36}px)`
+  ui.joyNub.style.transform = `translate(${dx * 34}px, ${dy * 34}px)`
 }
 ui.joy.addEventListener("pointerdown", (e) => {
   joy.id = e.pointerId
@@ -414,7 +341,7 @@ const endJoy = () => {
 ui.joy.addEventListener("pointerup", endJoy)
 ui.joy.addEventListener("pointercancel", endJoy)
 
-// Don't walk through the truck (or the load): those cells are "occupied" in the engine grid.
+// You can't walk through the truck or the load: those cells are "occupied" in the engine grid.
 function canStand(x: number, z: number): boolean {
   return levelAt(grid, x, z) !== ZONE_OCCUPIED && Math.abs(x) < 11 && Math.abs(z) < 11
 }
@@ -429,64 +356,33 @@ function moveWalker(dx: number, dz: number) {
   else if (canStand(w.x, nz)) w.z = nz
 }
 
-// ---------- wiring ----------
-ui.startTour.addEventListener("click", startTour)
-ui.explore.addEventListener("click", startExplore)
-ui.openTour.addEventListener("click", startTour)
-ui.openHelp.addEventListener("click", () => ui.help.showModal())
-ui.tourNext.addEventListener("click", () => (step === STEPS.length - 1 ? startExplore() : showStep(step + 1)))
-ui.tourBack.addEventListener("click", () => showStep(step - 1))
-ui.tourSkip.addEventListener("click", startExplore)
-ui.collapse.addEventListener("click", () => setCollapsed(!ui.panel.classList.contains("is-collapsed")))
-ui.modeOrbit.addEventListener("click", () => {
-  setMode("orbit")
-  flyTo(POSE.zone, 0.9)
-})
-ui.modeWalk.addEventListener("click", () => setMode("walk"))
-ui.zone.addEventListener("click", () => setZone(!state.zoneOn))
-ui.marked.addEventListener("click", standOnMarked)
-ui.eyes.addEventListener("click", () => (state.driver ? exitDriver() : enterDriver()))
-ui.load.addEventListener("click", () => setLoad(!state.loadOn))
-let eyeTimer = 0
-ui.eye.addEventListener("input", () => {
-  state.eyeHeight = Number(ui.eye.value) / 100
-  ui.eyeVal.textContent = ui.eye.value + " cm"
-  window.clearTimeout(eyeTimer)
-  eyeTimer = window.setTimeout(() => {
-    recompute()
-    refresh()
-  }, 40)
-})
-
 // ---------- layout ----------
 function layout() {
-  const w = window.innerWidth
-  const h = window.innerHeight
+  const host = state.inDemo ? ui.viewport : ui.stage
+  const w = Math.max(1, host.clientWidth)
+  const h = Math.max(1, host.clientHeight)
   renderer.setSize(w, h, false)
   camera.aspect = w / h
-  const narrow = w <= 640
-  camera.fov = narrow ? 70 : 55
-  // On phones, keep the scene centred in the space above the bottom sheet or the tour card.
-  let cover = 0
-  if (narrow) {
-    if (!ui.panel.hidden && !ui.panel.classList.contains("is-collapsed")) cover = ui.panel.getBoundingClientRect().height
-    else if (!ui.tour.hidden) cover = ui.tour.getBoundingClientRect().height + 12
-  }
-  if (cover > 0) camera.setViewOffset(w, h, 0, cover / 2, w, h)
+  camera.fov = state.inDemo ? (w <= 767 ? 68 : 52) : 42
+  // In the demo, keep the scene centred in the space above the caption dock.
+  const dock = document.querySelector(".dock") as HTMLElement
+  const cover = state.inDemo && dock ? dock.getBoundingClientRect().height + 20 : 0
+  if (cover > 0 && state.view === "orbit") camera.setViewOffset(w, h, 0, cover / 2, w, h)
   else camera.clearViewOffset()
   camera.updateProjectionMatrix()
-  // Keep the stick above whatever covers the bottom of the screen.
-  let joyBottom = 24
-  if (!ui.tour.hidden) joyBottom = ui.tour.getBoundingClientRect().height + 36
-  else if (narrow && !ui.panel.hidden && !ui.panel.classList.contains("is-collapsed")) joyBottom = ui.panel.getBoundingClientRect().height + 16
-  ui.joy.style.bottom = joyBottom + "px"
+  ui.joy.style.bottom = (dock ? dock.getBoundingClientRect().height + 36 : 24) + "px"
 }
 window.addEventListener("resize", layout)
+new ResizeObserver(layout).observe(ui.stage)
+
+// Only render the landing hero while it is on screen.
+let stageVisible = true
+new IntersectionObserver((es) => (stageVisible = es[0].isIntersecting)).observe(ui.stage)
 
 // ---------- walk-in label ----------
 function showToast(level: number, x: number, z: number) {
   const head = headlineFor(level)
-  if (!head || !state.zoneOn || state.driver || state.mode !== "walk" || state.phase === "hero") {
+  if (!head || state.view !== "walk" || !state.inDemo) {
     ui.toast.hidden = true
     return
   }
@@ -507,32 +403,23 @@ const euler = new THREE.Euler(0, 0, 0, "YXZ")
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 function tick() {
+  requestAnimationFrame(tick)
   const dt = Math.min(clock.getDelta(), 0.05)
+  if (!state.inDemo && (!stageVisible || document.hidden)) return
   const t = clock.elapsedTime
   const w = state.walker
 
-  if (state.mode === "walk" && !state.driver) {
+  if (state.view === "walk") {
     const speed = 1.6 * dt
     const fx = -Math.sin(w.yaw)
     const fz = -Math.cos(w.yaw)
     let mx = 0
     let mz = 0
-    if (keys.has("w") || keys.has("arrowup")) {
-      mx += fx
-      mz += fz
-    }
-    if (keys.has("s") || keys.has("arrowdown")) {
-      mx -= fx
-      mz -= fz
-    }
-    if (keys.has("a") || keys.has("arrowleft")) {
-      mx += fz
-      mz -= fx
-    }
-    if (keys.has("d") || keys.has("arrowright")) {
-      mx -= fz
-      mz += fx
-    }
+    const press = (a: string, b: string) => keys.has(a) || keys.has(b)
+    if (press("w", "arrowup")) (mx += fx), (mz += fz)
+    if (press("s", "arrowdown")) (mx -= fx), (mz -= fz)
+    if (press("a", "arrowleft")) (mx += fz), (mz -= fx)
+    if (press("d", "arrowright")) (mx -= fz), (mz += fx)
     if (joy.x || joy.y) {
       mx += -joy.y * fx - joy.x * fz
       mz += -joy.y * fz + joy.x * fx
@@ -547,22 +434,21 @@ function tick() {
       const d = Math.hypot(ddx, ddz)
       if (d < 0.02) walkTarget = null
       else {
-        const stepLen = Math.min(d, 1.4 * dt)
         const bx = w.x
         const bz = w.z
+        const stepLen = Math.min(d, 1.4 * dt)
         moveWalker((ddx / d) * stepLen, (ddz / d) * stepLen)
-        if (w.x === bx && w.z === bz) walkTarget = null // blocked by the truck
+        if (w.x === bx && w.z === bz) walkTarget = null
       }
     }
   }
 
-  // Camera
-  if (state.driver) {
+  if (state.view === "driver") {
     const e = eyePoint(state.eyeHeight)
     camera.position.set(e.x, e.y, e.z)
     euler.set(driverLook.pitch, driverLook.yaw, 0)
     camera.quaternion.setFromEuler(euler)
-  } else if (state.mode === "walk") {
+  } else if (state.view === "walk") {
     camera.position.set(w.x, WALK_EYE, w.z)
     euler.set(w.pitch, w.yaw, 0)
     camera.quaternion.setFromEuler(euler)
@@ -579,23 +465,29 @@ function tick() {
   } else {
     orbit.update()
   }
+  world.you.visible = state.view !== "walk"
   world.you.position.set(w.x, 0, w.z)
   world.you.rotation.y = w.yaw
 
   // Walk-in: the engine decides the level, the label and whether to chime.
-  let level = state.zoneOn ? levelAt(grid, w.x, w.z) : ZONE_CLEAR
+  let level = levelAt(grid, w.x, w.z)
   if (level === ZONE_OCCUPIED) level = ZONE_CLEAR
-  if (state.mode === "walk" && !state.driver && shouldChime(state.prevLevel, level)) chime()
+  if (state.view === "walk" && shouldChime(state.prevLevel, level)) chime()
   state.prevLevel = level
   showToast(level, w.x, w.z)
 
-  world.update(t, state.mode === "walk" && !state.driver ? level : ZONE_CLEAR)
+  world.update(t, state.view === "walk" ? level : ZONE_CLEAR)
   renderer.render(scene, camera)
-  requestAnimationFrame(tick)
 }
 
 // ---------- start ----------
 recompute()
 orbit.autoRotate = !reducedMotion
-setZone(true)
+layout()
 requestAnimationFrame(tick)
+if (location.hash === "#demo") openDemo(0)
+
+// Dev-only handle for debugging in the browser console (stripped from production builds).
+if ((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) {
+  ;(window as unknown as Record<string, unknown>).__bz = { scene, world, renderer, camera, state }
+}

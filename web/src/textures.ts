@@ -66,7 +66,7 @@ export function floorTexture(): THREE.CanvasTexture {
   const r = rng(7)
   const toPx = (m: number) => (m + M / 2) * pxPerM // engine x/z (m) -> px
 
-  ctx.fillStyle = "#3a3d42"
+  ctx.fillStyle = "#b7b2ab"
   ctx.fillRect(0, 0, S, S)
   blotches(ctx, S, S, r, 260, "rgba(255,255,255,0.035)", 120)
   blotches(ctx, S, S, r, 160, "rgba(0,0,0,0.07)", 90)
@@ -75,7 +75,7 @@ export function floorTexture(): THREE.CanvasTexture {
   // Tyre scuffs: long soft dark arcs.
   ctx.lineCap = "round"
   for (let i = 0; i < 70; i++) {
-    ctx.strokeStyle = `rgba(10,10,12,${0.05 + r() * 0.08})`
+    ctx.strokeStyle = `rgba(40,36,32,${0.05 + r() * 0.08})`
     ctx.lineWidth = 6 + r() * 10
     ctx.beginPath()
     const x = r() * S
@@ -86,7 +86,7 @@ export function floorTexture(): THREE.CanvasTexture {
   }
 
   // Saw-cut joints every 3 m.
-  ctx.strokeStyle = "rgba(15,15,18,0.55)"
+  ctx.strokeStyle = "rgba(60,55,50,0.45)"
   ctx.lineWidth = 2
   for (let m = -12; m <= 12; m += 3) {
     ctx.beginPath()
@@ -140,7 +140,7 @@ export function floorTexture(): THREE.CanvasTexture {
   }
   ctx.restore()
   // Rack bay lines.
-  paint("#d9dde3", 0.45)
+  paint("#ffffff", 0.6)
   ctx.lineWidth = 6
   ctx.strokeRect(toPx(3.95), toPx(-3.3), 1.3 * pxPerM, 6.2 * pxPerM)
   ctx.globalAlpha = 1
@@ -248,8 +248,8 @@ export function corrugatedTexture(): THREE.CanvasTexture {
   const [c, ctx] = canvas(256, 256)
   const r = rng(31)
   for (let x = 0; x < 256; x++) {
-    const v = 58 + Math.sin((x / 256) * Math.PI * 2 * 16) * 14
-    ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`
+    const v = 200 + Math.sin((x / 256) * Math.PI * 2 * 16) * 16
+    ctx.fillStyle = `rgb(${v},${v - 4},${v - 10})`
     ctx.fillRect(x, 0, 1, 256)
   }
   blotches(ctx, 256, 256, r, 10, "rgba(0,0,0,0.12)", 60)

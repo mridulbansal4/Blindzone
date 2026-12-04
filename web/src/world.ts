@@ -60,11 +60,11 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
 
-  scene.background = new THREE.Color(0x121212)
-  scene.fog = new THREE.Fog(0x121212, 16, 34)
+  scene.background = new THREE.Color(0xe9e4de)
+  scene.fog = new THREE.Fog(0xe9e4de, 15, 32)
 
   // ---------- lights ----------
-  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2622, 0.9))
+  scene.add(new THREE.HemisphereLight(0xfffaf2, 0x8a8178, 1.25))
   const key = new THREE.DirectionalLight(0xfff3e0, 2.4)
   key.position.set(5, 11, -4)
   key.castShadow = true
@@ -74,8 +74,8 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
   key.shadow.camera.top = 9
   key.shadow.camera.bottom = -9
   key.shadow.camera.far = 30
-  key.shadow.bias = -0.0004
-  key.shadow.normalBias = 0.02
+  key.shadow.bias = -0.0012
+  key.shadow.normalBias = 0.06
   scene.add(key)
   const fill = new THREE.DirectionalLight(0x9fc4ff, 0.5)
   fill.position.set(-6, 5, 7)
@@ -87,17 +87,17 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
   floor.receiveShadow = true
   scene.add(floor)
   // Darker concrete beyond the textured area, out to the walls.
-  const apron = new THREE.Mesh(new THREE.RingGeometry(16.9, 40, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), std({ color: 0x2c2e32 }))
+  const apron = new THREE.Mesh(new THREE.RingGeometry(16.9, 40, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), std({ color: 0xb8b2aa }))
   apron.position.y = -0.002
   scene.add(apron)
-  const apronSq = new THREE.Mesh(new THREE.PlaneGeometry(34, 34).rotateX(-Math.PI / 2), std({ color: 0x2c2e32 }))
+  const apronSq = new THREE.Mesh(new THREE.PlaneGeometry(34, 34).rotateX(-Math.PI / 2), std({ color: 0xb8b2aa }))
   apronSq.position.y = -0.004
   scene.add(apronSq)
 
   // ---------- walls (far, fogged: a sense of place) ----------
   const wallMat = std({ map: tex.corrugatedTexture(), roughness: 0.6, metalness: 0.3, side: THREE.BackSide })
   const walls = new THREE.Mesh(new THREE.BoxGeometry(30, 9, 30), wallMat)
-  walls.position.y = 4.5
+  walls.position.y = 4.45 // bottom face 5 cm under the floor, or it z-fights with it
   scene.add(walls)
   // Ceiling light bars.
   const lightMat = new THREE.MeshBasicMaterial({ color: 0xf6f3e8 })
@@ -261,7 +261,7 @@ export function buildWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer): W
   const COLOURS: Record<number, [number, number, number, number]> = {
     [ZONE_RED]: [255, 59, 47, 205],
     [ZONE_AMBER]: [255, 162, 26, 195],
-    [ZONE_FLOOR]: [214, 196, 62, 120],
+    [ZONE_FLOOR]: [196, 168, 18, 150],
   }
   const paintZone = (grid: BlindGrid) => {
     // After rotateX(-90°) the plane's v axis runs toward -z: texture row r holds grid row nz-1-r.

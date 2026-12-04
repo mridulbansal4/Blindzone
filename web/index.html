@@ -3,108 +3,186 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>BlindZone Explorer</title>
-    <meta name="description" content="Stand where a forklift driver can't see you. The same blind-area engine as the BlindZone Lens for Snap SPECS, in your browser." />
-    <meta name="theme-color" content="#121212" />
+    <title>BlindZone: stand where the driver can't see you</title>
+    <meta name="description" content="BlindZone paints a forklift driver's blind area on the floor at real size. A Lens for Snap SPECS, with a browser demo running the same engine." />
+    <meta name="theme-color" content="#F3F0EE" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;450;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <canvas id="scene" aria-label="3D view of a forklift in a warehouse with its blind area painted on the floor"></canvas>
-
-    <!-- Top bar -->
-    <header class="topbar">
-      <div class="brand"><span class="brand__dot" aria-hidden="true"></span>BlindZone <span class="brand__tag">Explorer</span></div>
-      <div class="topbar__actions">
-        <button class="pill pill--ghost" id="openTour">Tour</button>
-        <button class="pill pill--ghost" id="openHelp" aria-label="How to move">?</button>
-      </div>
-    </header>
-
-    <!-- Landing -->
-    <section class="hero" id="hero" aria-labelledby="heroTitle">
-      <div class="hero__card">
-        <p class="eyebrow">A Lens for Snap SPECS · web explorer</p>
-        <h1 id="heroTitle">Stand where the driver<br />can't see you.</h1>
-        <p class="hero__lead">Forklifts hide people in strips that fan out from the mast. Walk into them, then sit in the driver's seat and see why.</p>
-        <div class="hero__ctas">
-          <button class="pill pill--primary pill--lg" id="startTour">Start the 60-second tour</button>
-          <button class="pill pill--outline pill--lg" id="explore">Explore freely</button>
+    <!-- ======================= LANDING ======================= -->
+    <div class="landing" id="landing">
+      <nav class="nav" aria-label="Main">
+        <a class="logo" href="#top"><span class="logo__mark" aria-hidden="true"></span>BlindZone</a>
+        <div class="nav__links">
+          <a href="#how">How it works</a>
+          <a href="#evidence">Evidence</a>
+          <a href="#about">About</a>
         </div>
-        <ul class="hero__facts">
-          <li><b>Same engine</b> as the Lens</li>
-          <li><b>37</b> unit tests</li>
-          <li><b>7</b> LEAF scenarios pass</li>
-        </ul>
-      </div>
-    </section>
+        <button class="btn btn--ink btn--sm" data-start="0">Try the demo</button>
+      </nav>
 
-    <!-- Guided tour -->
-    <section class="tour" id="tour" hidden aria-live="polite">
-      <div class="tour__dots" id="tourDots" aria-hidden="true"></div>
-      <p class="tour__step" id="tourStep"></p>
-      <h2 id="tourTitle"></h2>
-      <p class="tour__body" id="tourBody"></p>
-      <div class="tour__nav">
-        <button class="pill pill--dark" id="tourBack">Back</button>
-        <button class="pill pill--ghost" id="tourSkip">Skip</button>
-        <button class="pill pill--primary" id="tourNext">Next</button>
-      </div>
-    </section>
-
-    <!-- Free-explore panel -->
-    <aside class="panel" id="panel" hidden>
-      <header class="panel__head">
-        <h2>Controls</h2>
-        <button class="circle" id="collapse" aria-label="Collapse panel" aria-expanded="true">–</button>
+      <header class="hero" id="top">
+        <div class="watermark" aria-hidden="true">BLIND AREA</div>
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="eyebrow__dot"></span>Forklift safety · A Lens for Snap SPECS</p>
+          <h1>Stand where the driver <em>can't see you.</em></h1>
+          <p class="deck">A forklift driver sits two metres up behind a steel mast. BlindZone paints the floor they can't see, at real size, warns you when you walk into it, and lets you sit in their seat to see why.</p>
+          <div class="hero__actions">
+            <button class="btn btn--ink btn--lg" data-start="0">
+              Try the demo
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m0 0L8.5 4.5M12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <span class="keys__sep">·</span> drag to look</span>
+          </div>
+        </div>
+        <button class="stage" id="stage" data-start="0" aria-label="Open the interactive demo">
+          <span class="stage__chip">Live 3D · same engine as the Lens</span>
+          <span class="stage__play" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 16 16" fill="none"><path d="M3 8h9m0 0L8.5 4.5M12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+        </button>
       </header>
-      <div class="panel__body">
-        <div class="seg" role="group" aria-label="View">
-          <button class="seg__btn is-on" id="modeOrbit" aria-pressed="true">Overview</button>
-          <button class="seg__btn" id="modeWalk" aria-pressed="false">Walk</button>
-        </div>
-        <div class="actions">
-          <button class="pill pill--toggle" id="btnZone" aria-pressed="true"><span class="dot"></span>Blind area</button>
-          <button class="pill pill--toggle" id="btnEyes" aria-pressed="false"><span class="dot"></span>Driver's eyes</button>
-          <button class="pill pill--toggle" id="btnLoad" aria-pressed="false"><span class="dot"></span>Load on forks</button>
-          <button class="pill pill--dark" id="btnMarked">Stand on the marked point</button>
-        </div>
-        <label class="slider">
-          <span>Driver eye height <b id="eyeVal">190 cm</b></span>
-          <input type="range" id="eye" min="175" max="205" step="1" value="190" />
-        </label>
-        <ul class="legend" aria-label="Legend and areas">
-          <li><i class="sw sw--red"></i><span>Standing adult hidden</span><b id="aRed">–</b></li>
-          <li><i class="sw sw--amber"></i><span>Crouching worker hidden</span><b id="aAmber">–</b></li>
-          <li><i class="sw sw--yellow"></i><span>Only the floor hidden</span><b id="aFloor">–</b></li>
-        </ul>
-        <p class="delta" id="delta" hidden></p>
-        <p class="hint" id="hint"></p>
-        <p class="fine">Same engine as the Lens: sight lines from the driver's eye to every 10 cm floor cell, at NIOSH's three target heights. <b>A training aid. It never says a spot is safe.</b></p>
-      </div>
-    </aside>
 
-    <!-- Walk-in label -->
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
-      <span class="toast__icon" aria-hidden="true">!</span>
-      <div><b id="toastHead"></b><span id="toastWhere"></span></div>
+      <section class="constellation" aria-label="What you can do">
+        <svg class="orbit" viewBox="0 0 1000 260" fill="none" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M 140 210 Q 500 -20 860 190" stroke="#F37338" stroke-width="1.5" stroke-dasharray="4 5" />
+          <circle cx="140" cy="210" r="4" fill="#F37338" /><circle cx="500" cy="95" r="4" fill="#F37338" /><circle cx="860" cy="190" r="4" fill="#F37338" />
+        </svg>
+        <div class="cards">
+          <button class="card" data-start="0">
+            <span class="portrait portrait--zone">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="48" y="40" width="24" height="40" rx="4" fill="#141413" />
+                <path d="M60 40 L20 6 L36 4 Z M60 40 L100 6 L84 4 Z M60 40 L112 30 L112 44 Z M60 40 L8 30 L8 44 Z" fill="#ff3b2f" opacity="0.85" />
+                <rect x="40" y="80" width="40" height="22" rx="6" fill="#d6c43e" opacity="0.6" />
+              </svg>
+              <span class="satellite" aria-hidden="true">→</span>
+            </span>
+            <span class="eyebrow eyebrow--sm"><span class="eyebrow__dot"></span>At real size</span>
+            <h3>See the blind area</h3>
+            <p>Red, amber and yellow mark where a standing adult, a crouching worker or just the floor is hidden.</p>
+          </button>
+          <button class="card card--low" data-start="1">
+            <span class="portrait portrait--walk">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="10" y="62" width="100" height="18" rx="9" fill="#ff3b2f" opacity="0.85" />
+                <circle cx="60" cy="38" r="9" fill="#141413" />
+                <rect x="53" y="48" width="14" height="22" rx="7" fill="#ff7a1a" />
+                <path d="M84 22 q10 8 0 16 M92 16 q16 14 0 28" stroke="#CF4500" stroke-width="3" fill="none" stroke-linecap="round" />
+              </svg>
+              <span class="satellite" aria-hidden="true">→</span>
+            </span>
+            <span class="eyebrow eyebrow--sm"><span class="eyebrow__dot"></span>Hands free</span>
+            <h3>Walk into it</h3>
+            <p>Step into red or amber and a chime plays once, with a label on the floor ahead: how far from the forks you are.</p>
+          </button>
+          <button class="card" data-start="2">
+            <span class="portrait portrait--seat">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="26" y="14" width="10" height="92" rx="3" fill="#141413" />
+                <rect x="84" y="14" width="10" height="92" rx="3" fill="#141413" />
+                <rect x="26" y="14" width="68" height="8" rx="3" fill="#141413" />
+                <circle cx="104" cy="70" r="6" fill="#ff7a1a" opacity="0.35" />
+                <path d="M60 60 L104 70" stroke="#CF4500" stroke-width="2" stroke-dasharray="3 3" />
+              </svg>
+              <span class="satellite" aria-hidden="true">→</span>
+            </span>
+            <span class="eyebrow eyebrow--sm"><span class="eyebrow__dot"></span>Shares your view</span>
+            <h3>Sit in the driver's seat</h3>
+            <p>Swap to the driver's eye point. The spot you just stood on is hidden behind the mast.</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <div class="how__head">
+          <p class="eyebrow"><span class="eyebrow__dot"></span>How it works</p>
+          <h2>A sight line from the driver's eye to every 10 cm of floor.</h2>
+        </div>
+        <div class="how__body">
+          <p>Each floor cell around the truck is tested at NIOSH's three blind-area target heights: the floor, 0.9 m and 1.5 m. A line from the eye that hits the mast, the overhead-guard posts, the lift cylinder or the counterweight means that height is hidden there.</p>
+          <p>The surprise: the long blind areas aren't behind the counterweight. They are strips fanning out from the mast, because it rises above the driver's eye.</p>
+          <svg class="rays" viewBox="0 0 520 190" aria-label="Side view: rays from the driver's eye pass over a low counterweight but are blocked by the tall mast">
+            <line x1="0" y1="170" x2="520" y2="170" stroke="#141413" stroke-width="1.5" />
+            <rect x="150" y="128" width="40" height="42" rx="3" fill="#E8E2DA" stroke="#141413" />
+            <rect x="300" y="40" width="10" height="130" fill="#141413" />
+            <circle cx="210" cy="78" r="6" fill="#CF4500" />
+            <text x="190" y="64" font-size="13" fill="#696969">driver's eye</text>
+            <line x1="210" y1="78" x2="80" y2="170" stroke="#696969" stroke-dasharray="4 4" />
+            <line x1="210" y1="78" x2="300" y2="132" stroke="#ff3b2f" stroke-width="2" />
+            <line x1="300" y1="132" x2="470" y2="170" stroke="#ff3b2f" stroke-width="2" stroke-dasharray="2 4" opacity="0.6" />
+            <rect x="330" y="166" width="170" height="8" fill="#ff3b2f" opacity="0.8" />
+            <text x="352" y="160" font-size="13" fill="#141413">hidden behind the mast</text>
+            <text x="20" y="160" font-size="13" fill="#696969">visible</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="evidence" id="evidence">
+        <p class="eyebrow"><span class="eyebrow__dot"></span>Evidence</p>
+        <div class="stats">
+          <div class="stat"><b>74–94</b><span>US workers killed a year in forklift incidents (BLS)</span></div>
+          <div class="stat"><b>37</b><span>unit tests check the engine against closed-form shadow geometry</span></div>
+          <div class="stat"><b>7 / 7</b><span>LEAF scenarios pass in the Lens Studio preview</span></div>
+          <div class="stat stat--long"><b>18.1 → 24.3 m²</b><span>red area when a 1.8 m load goes on the forks</span></div>
+        </div>
+        <button class="btn btn--ink btn--lg" data-start="0">Try the demo</button>
+      </section>
+
+      <footer class="footer" id="about">
+        <h2>A training aid. It never says a spot is safe.</h2>
+        <div class="footer__cols">
+          <div>
+            <h4>The project</h4>
+            <p>A Lens for Snap SPECS, built for Devpost × Snap Learn AR with SPECS. Planned first, then built by a coding agent through CLAD and the Lens Studio MCP.</p>
+          </div>
+          <div>
+            <h4>Sources</h4>
+            <a href="https://www.cdc.gov/niosh/motor-vehicle/constructionequipmentvisibilitydiagram/" target="_blank" rel="noopener">NIOSH blind-area diagrams ↗</a>
+            <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178" target="_blank" rel="noopener">OSHA 29 CFR 1910.178 ↗</a>
+            <a href="https://www.bls.gov/iif/factsheets/fatal-occupational-injuries-forklifts-2017.htm" target="_blank" rel="noopener">BLS forklift fatalities ↗</a>
+            <a href="https://www.iso.org/standard/51092.html" target="_blank" rel="noopener">ISO 13564-1 visibility ↗</a>
+          </div>
+          <div>
+            <h4>Honesty</h4>
+            <p>The forklift is a real-size stand-in. Part sizes beyond the published overall dimensions are defaults. The logic is proven by tests; how it feels on real glasses is not.</p>
+          </div>
+        </div>
+        <p class="footer__small">This demo runs the same blind-area engine as the Lens, in your browser. All textures are drawn in code.</p>
+      </footer>
     </div>
 
-    <!-- Touch joystick (walk mode on touch screens) -->
-    <div class="joy" id="joy" hidden aria-hidden="true"><div class="joy__nub" id="joyNub"></div></div>
+    <!-- ======================= DEMO ======================= -->
+    <div class="demo" id="demo" hidden>
+      <div class="viewport" id="viewport"></div>
 
-    <!-- Help -->
-    <dialog class="help" id="help">
-      <h2>Moving around</h2>
-      <ul>
-        <li><b>Overview:</b> drag to orbit, scroll or pinch to zoom.</li>
-        <li><b>Walk:</b> W A S D or arrow keys, drag to look, click the floor to walk there. On a phone, use the stick.</li>
-        <li><b>Driver's eyes:</b> drag to look around from the seat.</li>
-      </ul>
-      <form method="dialog"><button class="pill pill--primary">Got it</button></form>
-    </dialog>
+      <button class="btn btn--white btn--sm back" id="back">← BlindZone</button>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast__icon" aria-hidden="true">!</span>
+        <div><b id="toastHead"></b><span id="toastWhere"></span></div>
+      </div>
+
+      <div class="joy" id="joy" hidden aria-hidden="true"><div class="joy__nub" id="joyNub"></div></div>
+
+      <section class="dock" aria-label="Demo chapters">
+        <div class="caption">
+          <p class="eyebrow eyebrow--sm"><span class="eyebrow__dot"></span><span id="capKicker"></span></p>
+          <h2 id="capTitle"></h2>
+          <p id="capBody"></p>
+          <div class="extra" id="extra"></div>
+        </div>
+        <nav class="chapters" id="chapters" aria-label="Chapters">
+          <button data-ch="0"><span>1</span>Blind area</button>
+          <button data-ch="1"><span>2</span>Walk in</button>
+          <button data-ch="2"><span>3</span>Driver's eyes</button>
+          <button data-ch="3"><span>4</span>Load</button>
+        </nav>
+      </section>
+    </div>
 
     <script type="module" src="./src/main.ts"></script>
   </body>
