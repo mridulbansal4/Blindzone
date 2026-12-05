@@ -181,4 +181,4 @@ The brief in [`devpost/design-brief.md`](devpost/design-brief.md) is kept exactl
 
 Pre-existing work used: the SPECS Base Template, Spectacles Interaction Kit, Spectacles UI Kit, LEAF and its dependencies from Snap, the Devpost Learn skill pack (`plan-lens`), three.js and Vite. Fonts and icons are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Everything else was written during the submission period.
 
-**Licence:** none chosen yet; all rights reserved by the author.
+**Licence:** [MIT](LICENSE) for the project's own code, docs and logo. Third-party packages, template assets, fonts and icons keep their own terms ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

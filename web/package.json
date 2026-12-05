@@ -1,6 +1,7 @@
 {
   "name": "blindzone-web",
   "private": true,
+  "license": "MIT",
   "description": "BlindZone web explorer: the same blind-area engine as the Lens, in the browser.",
   "type": "module",
   "scripts": {

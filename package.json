@@ -1,6 +1,7 @@
 {
   "name": "blindzone",
   "private": true,
+  "license": "MIT",
   "description": "BlindZone: a forklift driver's blind area painted on the floor (Lens for SPECS). Unit tests for the pure TypeScript engine.",
   "type": "module",
   "scripts": {

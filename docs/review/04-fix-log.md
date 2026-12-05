@@ -45,6 +45,6 @@ This is the outcome of the war-council action list ([`03-war-council-verdict.md`
 
 ## Owner actions (not done on the owner's behalf)
 
-1. Choose a licence (e.g. MIT) and add `LICENSE`.
+1. ~~Choose a licence and add `LICENSE`.~~ Done: MIT for the project's own work (`LICENSE`).
 2. Decide whether to rename the GitHub repo from `Blindzone` to `BlindZone`.
 3. Make the repo public for submission (the hackathon requires it).

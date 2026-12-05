@@ -46,7 +46,7 @@ Every bench approved the logo.
 - The feel on real glasses is unproven, and the video says so.
 
 ## Owner's pre-submission checklist (deadline Mon 7 Dec 2026, 5 pm ET)
-1. Add a `LICENSE` covering your own code, and update `THIRD_PARTY_NOTICES.md`.
+1. ~~Add a `LICENSE` covering your own code, and update `THIRD_PARTY_NOTICES.md`.~~ Done: MIT (`LICENSE`).
 2. Make the repo public, then check the end-card URL while logged out.
 3. Do a fresh-clone check: open `BlindZone.esproj` in Lens Studio 5.23.2 and confirm the zone and the card work in the SPECS 27 Preview.
 4. Upload `video/out/BlindZone-demo.mp4` to YouTube as **Public**.

@@ -1,6 +1,6 @@
 # Third-party notices
 
-BlindZone uses the following third-party work. Each item keeps its own licence. The project's own code carries no licence yet (all rights reserved by the author).
+BlindZone uses the following third-party work. Each item keeps its own licence. The project's own work (code, docs and the BlindZone logo) is under the [MIT licence](LICENSE).
 
 ## In the Lens (`Assets/`, `Packages/`)
 
