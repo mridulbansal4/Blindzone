@@ -28,7 +28,7 @@ A browser version runs the same engine: see [`web/`](web).
 | The Lens | [`BlindZone.esproj`](BlindZone.esproj), [`Assets/`](Assets). Components in [`Assets/Scripts/`](Assets/Scripts), LEAF scenarios in [`Assets/Scripts/Tests/`](Assets/Scripts/Tests). |
 | Build decisions and known gaps | [`docs/build-report.md`](docs/build-report.md) |
 | An independent code review, the builder's response and the final verdict | [`docs/review/`](docs/review) |
-| Try it in a browser | [`web/`](web): `cd web && npm install && npm run dev` |
+| Try it in a browser | **Live: [blindzone.duckdns.org](https://blindzone.duckdns.org)**. Locally: [`web/`](web), `cd web && npm install && npm run dev` |
 
 ## The problem
 

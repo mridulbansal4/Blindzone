@@ -45,7 +45,7 @@ There is also a 175–205 cm driver-height slider. The control card dims until y
 - **A pure TypeScript blind-area engine** is shared by the Lens, the tests and a browser demo. It casts sight lines against the forklift's parts as boxes: counterweight, body, seat back, guard posts, mast uprights, lift cylinder, carriage, forks and load.
 - **One floor plane with one texture**, one pixel per 10 cm cell, computed in about 300 ms in the preview. Clear cells are transparent, so the floor shows through on an additive display.
 - **The walk-in chime** was generated with CLAD's algorithmic SFX engine, with no samples.
-- **A web demo** (three.js) runs the same engine, so anyone can explore the zone without glasses: PASTE DEMO LINK HERE
+- **A web demo** (three.js) runs the same engine, so anyone can explore the zone without glasses: https://blindzone.duckdns.org
 
 ## Evidence
 - **LEAF:** 7/7 scenarios pass in the Lens Studio preview: one per done criterion (six) plus one for the card-dimming rule ([run log](https://github.com/mridulbansal4/Blindzone/blob/main/docs/evidence/leaf-run-2026-12-05.log)).
@@ -81,7 +81,7 @@ There is also a 175–205 cm driver-height slider. The control card dims until y
 lens-studio, snap-spectacles, clad, lens-studio-mcp, leaf, spectacles-interaction-kit, spectacles-ui-kit, devpost-learn-skill-pack, claude-code, typescript, augmented-reality, three.js, vite, vitest
 
 ## "Try it out" links
-1. PASTE DEMO LINK HERE (web demo)
+1. https://blindzone.duckdns.org (web demo)
 2. https://github.com/mridulbansal4/Blindzone
 
 ## Image gallery (upload in this order, all 3:2)
