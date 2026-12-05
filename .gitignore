@@ -56,3 +56,15 @@ jsconfig.json
 # Rendered docs
 docs/**/*.pdf
 !docs/review/03-war-council-verdict.pdf
+
+# Video project (Remotion): generated media and node_modules stay local
+video/node_modules/
+video/public/vo/
+video/public/img/
+video/public/broll/
+video/public/live/
+video/public/music/
+video/public/sfx/
+video/out/
+video/.cache/
+video/.env

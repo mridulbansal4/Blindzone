@@ -1,0 +1,104 @@
+[
+  {
+    "id": "s01_hook",
+    "voice": "Charon",
+    "style": "Calm, grave documentary narrator. Read exactly this text and nothing else.",
+    "spoken": "A forklift driver sits two metres up, behind a steel mast. Some of the floor around them, they simply cannot see."
+  },
+  {
+    "id": "s02_stat",
+    "voice": "Charon",
+    "style": "Calm, grave documentary narrator. Read exactly this text and nothing else.",
+    "spoken": "Between twenty eleven and twenty seventeen, forklifts killed seventy-four to ninety-four U.S. workers every year.",
+    "expect": "Between 2011 and 2017, forklifts killed 74 to 94 US workers every year."
+  },
+  {
+    "id": "s03_gap",
+    "voice": "Charon",
+    "style": "Calm, grave documentary narrator. Read exactly this text and nothing else.",
+    "spoken": "New workers are told: stay out of the blind spot. Nobody shows them where it is."
+  },
+  {
+    "id": "s04_title",
+    "voice": "Charon",
+    "style": "Calm narrator, a touch warmer, presenting a solution. Read exactly this text and nothing else.",
+    "spoken": "BlindZone paints that blind spot on the floor, at real size, around the real machine."
+  },
+  {
+    "id": "s05_zone",
+    "voice": "Charon",
+    "style": "Clear product narrator, measured pace. Read exactly this text and nothing else.",
+    "spoken": "One pinch, and the floor lights up. Red: a standing adult is hidden. Amber: someone crouching. Yellow: only the floor."
+  },
+  {
+    "id": "s06_engine",
+    "voice": "Charon",
+    "style": "Clear product narrator, measured pace. Read exactly this text and nothing else.",
+    "spoken": "Behind it, sight lines run from the driver's eye to every ten-centimetre square of floor, at NIOSH's three target heights.",
+    "expect": "Behind it, sight lines run from the driver's eye to every 10 centimetre square of floor, at NIOSH's three target heights."
+  },
+  {
+    "id": "s07_surprise",
+    "voice": "Charon",
+    "style": "Clear narrator, a hint of surprise on the first words. Read exactly this text and nothing else.",
+    "spoken": "The surprise: the long blind areas aren't behind the counterweight. They're strips fanning out from the mast and the guard posts."
+  },
+  {
+    "id": "s08_walkin",
+    "voice": "Charon",
+    "style": "Clear product narrator; slight pause before the quoted label. Read exactly this text and nothing else.",
+    "spoken": "Walk into one, and a chime plays once. The floor ahead says: Driver can't see you here, three point two metres in front of the forks.",
+    "expect": "Walk into one, and a chime plays once. The floor ahead says: Driver can't see you here, 3.2 metres in front of the forks."
+  },
+  {
+    "id": "s09_driver",
+    "voice": "Charon",
+    "style": "Clear product narrator. Read exactly this text and nothing else.",
+    "spoken": "Then pinch Driver's eyes. You're in the seat, and the spot you just stood on is hidden behind the mast."
+  },
+  {
+    "id": "s10_load",
+    "voice": "Charon",
+    "style": "Clear product narrator. Read exactly this text and nothing else.",
+    "spoken": "Add a load, and red grows from eighteen to twenty-four square metres. That's why O.S.H.A. says drive with the load trailing.",
+    "expect": "Add a load, and red grows from 18 to 24 square metres. That's why OSHA says drive with the load trailing."
+  },
+  {
+    "id": "s11_card",
+    "voice": "Charon",
+    "style": "Clear product narrator, lighter. Read exactly this text and nothing else.",
+    "spoken": "The controls stay out of your way, dimmed until you look down at them, so your eyes stay on the floor."
+  },
+  {
+    "id": "s12_build",
+    "voice": "Charon",
+    "style": "Clear narrator, matter-of-fact. Read exactly this text and nothing else.",
+    "spoken": "It was planned first, the design brief committed before any code, then built by a coding agent through CLAD and the Lens Studio M.C.P.",
+    "expect": "It was planned first, the design brief committed before any code, then built by a coding agent through CLAD and the Lens Studio MCP."
+  },
+  {
+    "id": "s13_proof",
+    "voice": "Charon",
+    "style": "Clear narrator, confident. Read exactly this text and nothing else.",
+    "spoken": "Every done criterion has a LEAF test. All seven pass in the preview, and thirty-seven unit tests check the geometry against closed-form shadows.",
+    "expect": "Every done criterion has a LEAF test. All seven pass in the preview, and 37 unit tests check the geometry against closed-form shadows."
+  },
+  {
+    "id": "s14_web",
+    "voice": "Charon",
+    "style": "Clear narrator, inviting. Read exactly this text and nothing else.",
+    "spoken": "The same engine runs in a browser too, so anyone can walk into the red without glasses."
+  },
+  {
+    "id": "s15_honest",
+    "voice": "Charon",
+    "style": "Calm, honest narrator, slower. Read exactly this text and nothing else.",
+    "spoken": "What's proven: the logic. What isn't: how it feels on real glasses, on a real machine. And it never says a spot is safe."
+  },
+  {
+    "id": "s16_close",
+    "voice": "Charon",
+    "style": "Calm narrator, warm, a beat of space after the name. Read exactly this text and nothing else.",
+    "spoken": "BlindZone. See where the driver can't, before you're standing in it."
+  }
+]

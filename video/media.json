@@ -1,0 +1,12 @@
+{
+  "aspect": "16:9",
+  "look_image": " Cinematic still, full-frame camera, 35mm lens, cool LED high-bay warehouse light, light haze in the air, muted teal-and-amber colour grade, soft contrast, fine film grain, realistic, safety-yellow accents, no identifiable faces, no text, no logos, no readable signage, no watermark, no oversaturation, no HDR, no neon.",
+  "look_people": " Cinematic still, full-frame camera, 35mm lens, cool LED high-bay warehouse light, light haze, muted teal-and-amber colour grade, soft contrast, fine film grain, realistic, person seen from behind with face not visible, no text, no logos, no readable signage, no watermark, no oversaturation, no HDR, no neon.",
+  "look_video": " Cinematic, steady camera, slow deliberate movement, cool warehouse light, muted grade, realistic. Ambient sound only, no music, no dialogue, no on-screen text.",
+  "plates": {
+    "hook": { "prompt": "Low-angle view down a long warehouse aisle between tall blue and orange pallet racks stacked with cardboard boxes; a yellow sit-down counterbalance forklift stands in the aisle facing the camera, its tall steel mast and lowered forks filling the upper middle of the frame; polished concrete floor with painted yellow lines." },
+    "gap": { "prompt": "Over-the-shoulder view from behind a warehouse worker in an orange hi-vis vest and a white hard hat, out of focus in the left foreground, looking across a wide aisle at a parked yellow forklift in the middle distance; empty floor between them; calm space in the lower third.", "people": true },
+    "close": { "prompt": "Wide shot of an empty warehouse aisle at night under high-bay lights with light beams in the haze; a yellow counterbalance forklift parked in the distance, forks lowered; long reflections on the concrete floor; calm, quiet mood; empty lower third." }
+  },
+  "clips": {}
+}

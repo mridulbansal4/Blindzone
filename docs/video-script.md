@@ -104,3 +104,15 @@ All prompts end with the LOOK suffix. Approve the still plates before generating
 - NIOSH blind-area diagrams (three target heights): https://www.cdc.gov/niosh/motor-vehicle/constructionequipmentvisibilitydiagram/
 - Red area 18.1 → 24.3 m²: BlindZone engine, `docs/build-report.md`
 - Generated footage (s01, s03, s16): Google Veo, disclosed on the end card.
+
+## 8. Production notes (as made, 2026-12-05)
+
+The film was built with this script in [`video/`](../video) (Remotion project from the AI Video Studio pipeline). Rebuild: `cd video && npm i`, put `GEMINI_API_KEY` in `video/.env`, then `py -3 scripts/voice.py --lang en --takes 2 --tempo 1.07`, `py -3 scripts/words.py`, `node scripts/capture-web.mjs` (web dev server on :5178), `npm run render`, `bash scripts/master.sh out/film.mp4 out/film-master.mp4`. Generated media (voice, plates, captures, music) is not committed; `video/public/ATTRIBUTION.md` lists every source.
+
+What changed from the plan:
+- **No Veo.** Veo was not available for the key, so scenes 1, 3 and 16 are slow Ken Burns moves over Gemini stills. The end card says so.
+- **Lens footage is stills.** The Lens Studio preview can't be screen-recorded from the pipeline, so scenes 5 and 8–11 use crops of `docs/screens/01–06` with slow pushes. The card-dimming beat (scene 11) shows only the lit card; no capture of the dimmed state exists yet.
+- **Scene 6** is a simplified top-view illustration drawn in code (labelled on screen), not the engine's own output.
+- **Scene 7** uses the web demo's overview (same engine), labelled "Web demo".
+- **Scene 12** shows the real `git log`; there is no recording of the agent session.
+- Runtime is about 2:32.
