@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope: this licence covers the BlindZone project's own work only: the scripts
-and engine (Assets/Scripts/, tests/), the web demo (web/), the video project
-source (video/src/, video/scripts/), the documentation and the BlindZone logo
-(docs/brand/). Third-party material keeps its own licence or terms. That
-includes the Snap packages in Packages/, the SPECS Base Template assets, the
-fonts and the icons. See THIRD_PARTY_NOTICES.md.
