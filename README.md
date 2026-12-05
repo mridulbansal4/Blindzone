@@ -1,34 +1,68 @@
-# BlindZone
+<h1 align="center"><img src="docs/brand/blindzone-lockup.png" width="440" alt="BlindZone"></h1>
 
-**A Lens for Snap SPECS that paints a forklift driver's blind area on the floor around the machine. Walk into the red and a chime tells you the driver can't see you. Then swap into the driver's seat and see why.**
+<p align="center"><b>See a forklift's blind spot before you step into it.</b></p>
 
-<p>
-<img src="docs/screens/01-zone.png" width="24%" alt="Blind area painted on the floor around the forklift">
-<img src="docs/screens/02-walk-in-label.png" width="24%" alt="Floor label: Driver can't see you here, 3.2 m in front of the forks">
-<img src="docs/screens/03-drivers-eyes.png" width="24%" alt="From the driver's seat, the red strips run behind the mast and guard posts">
-<img src="docs/screens/04-load-on-forks.png" width="24%" alt="With a pallet load, a red wedge opens ahead of the forks">
+<p align="center">
+A world-scale AR training Lens for <b>Snap Spectacles (SPECS)</b>, planned with the <b>Devpost Learn skill pack</b>,<br>
+built with <b>CLAD</b> in <b>Lens Studio 5.23.2</b> through the <b>Lens Studio MCP</b>, and tested with <b>LEAF</b>.
 </p>
 
-Built for Devpost × Snap **Learn AR with SPECS** (Round 2):
-- planned first with the Devpost Learn skill pack (`plan-lens`)
-- built by a coding agent through **CLAD** and the **Lens Studio MCP**
-- tested with **LEAF**
-- runs in the **Lens Studio 5.23.2 preview** (Spectacles Interaction Kit, Spectacles UI Kit)
+<p align="center">
+<a href="https://github.com/mridulbansal4/Blindzone/actions/workflows/ci.yml"><img src="https://github.com/mridulbansal4/Blindzone/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<img src="https://img.shields.io/badge/LEAF-7%2F7%20passing-2ea44f" alt="LEAF 7/7 passing">
+<img src="https://img.shields.io/badge/unit%20tests-37%20passing-2ea44f" alt="37 unit tests passing">
+<img src="https://img.shields.io/badge/Lens%20Studio-5.23.2-ff3b2f" alt="Lens Studio 5.23.2">
+<img src="https://img.shields.io/badge/platform-Snap%20Spectacles-141413" alt="Snap Spectacles">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+</p>
 
-A browser version runs the same engine: see [`web/`](web).
+<p align="center">
+<a href="https://youtu.be/TVclkddlZLY"><b>▶ Demo video</b></a> &nbsp;•&nbsp;
+<a href="https://blindzone.duckdns.org"><b>Live web demo</b></a> &nbsp;•&nbsp;
+<a href="https://devpost.com/software/hi-rgaenv"><b>Devpost</b></a> &nbsp;•&nbsp;
+<a href="#run-it"><b>Run it</b></a>
+</p>
 
-## For judges
+<p align="center">
+<a href="#overview">Overview</a> · <a href="#for-judges-criteria--evidence">For judges</a> · <a href="#the-problem">Problem</a> · <a href="#how-it-works">How it works</a> · <a href="#evidence">Evidence</a> · <a href="#architecture">Architecture</a> · <a href="#honest-limits">Limits</a> · <a href="#project-structure">Structure</a>
+</p>
 
-| What to look for | Where |
+---
+
+## Overview
+
+<a href="https://youtu.be/TVclkddlZLY"><img src="docs/brand/youtube-thumbnail.png" width="100%" alt="Watch the BlindZone demo video (2:34)"></a>
+
+**BlindZone paints a forklift driver's blind area on the floor around a life-size virtual forklift.** Walk into the red and a chime tells you the driver can't see you. Then swap into the driver's seat and see why.
+
+<p>
+<img src="docs/submission/gallery/03-walk-in.png" width="49%" alt="Walk into a blind strip: the floor label says Driver can't see you here, 3.2 m in front of the forks">
+<img src="docs/submission/gallery/04-strips.png" width="49%" alt="The long blind areas are strips fanning out from the mast and guard posts">
+<img src="docs/submission/gallery/05-drivers-eyes.png" width="49%" alt="Driver's eyes: the spot you stood on is hidden behind the mast">
+<img src="docs/submission/gallery/06-load.png" width="49%" alt="With a load on the forks, red grows from 18.1 to 24.3 square metres">
+</p>
+
+| At a glance | |
 |---|---|
-| The plan, written before any Lens code | [`devpost/design-brief.md`](devpost/design-brief.md). Commit `3c034c5` (brief) comes before `447c5e7` (first code). |
-| The engine: pure TypeScript, no Lens APIs, shared by the Lens, the tests and the web demo | [`Assets/Scripts/core/`](Assets/Scripts/core) |
-| Evidence the engine is right | [`tests/`](tests). `npm test` runs 37 unit tests, including closed-form shadow checks and a cell-by-cell consistency check. |
-| Evidence the Lens works | [`docs/evidence/leaf-run-2026-12-05.log`](docs/evidence/leaf-run-2026-12-05.log): all 7 LEAF scenarios, RUNS → PASSED |
-| The Lens | [`BlindZone.esproj`](BlindZone.esproj), [`Assets/`](Assets). Components in [`Assets/Scripts/`](Assets/Scripts), LEAF scenarios in [`Assets/Scripts/Tests/`](Assets/Scripts/Tests). |
-| Build decisions and known gaps | [`docs/build-report.md`](docs/build-report.md) |
-| An independent code review, the builder's response and the final verdict | [`docs/review/`](docs/review) |
-| Try it in a browser | **Live: [blindzone.duckdns.org](https://blindzone.duckdns.org)**. Locally: [`web/`](web), `cd web && npm install && npm run dev` |
+| **Problem** | New warehouse workers are told to stay out of the driver's blind spot, but nobody can see it. |
+| **Who it's for** | New warehouse hires in their first week, and the safety trainers who induct them. |
+| **What it does** | Shows the blind area at real size (red, amber, yellow), chimes once when you walk in, puts you in the driver's seat, and shows how a load grows the red area (18.1 → 24.3 m²). |
+| **Why glasses** | A blind spot is a place on the floor. You learn it by standing in it, hands-free, with your eyes on the floor. |
+| **Scope** | Verified in the Lens Studio preview (SPECS 27 device profile) by LEAF and unit tests; not yet run on physical Spectacles. A training aid that never says a spot is safe. |
+
+## For judges: criteria → evidence
+
+| Judging criterion | What to look at | Where |
+|---|---|---|
+| **Technical: planned with the Devpost Learn skill pack** | The design brief and its done criteria, committed before any code (`3c034c5` before `447c5e7`) | [`devpost/design-brief.md`](devpost/design-brief.md) |
+| **Technical: built with CLAD, Lens Studio and the Lens Studio MCP** | 153 Lens Studio MCP calls and the CLAD skills used during the build | [`docs/evidence/mcp-tool-calls.md`](docs/evidence/mcp-tool-calls.md) |
+| **Technical: it works** | All 7 LEAF scenarios RUNS → PASSED in the Lens Studio preview; 37 unit tests incl. closed-form shadow checks; CI on every push | [`docs/evidence/leaf-run-2026-12-05.log`](docs/evidence/leaf-run-2026-12-05.log), [`tests/`](tests), [CI](https://github.com/mridulbansal4/Blindzone/actions) |
+| **Technical: how it is built** | Pure TypeScript blind-area engine shared by the Lens, the tests and the web demo; Lens components and LEAF scenarios | [`Assets/Scripts/core/`](Assets/Scripts/core), [`Assets/Scripts/`](Assets/Scripts), [`Assets/Scripts/Tests/`](Assets/Scripts/Tests) |
+| **Design: a complete product experience** | One floor plane, a chime that plays once, a control card that dims until you look down, driver's eyes, load and height | [How it works](#how-it-works), [`docs/build-report.md`](docs/build-report.md) |
+| **Innovation** | The blind spot becomes a place you stand in; the mast-strip finding (the long blind areas are strips from the mast and guard posts, not behind the counterweight) | [What the engine found](#what-the-engine-found-and-why-the-story-changed) |
+| **Presentation** | 2:34 demo with real Lens Studio screen recordings, captions, and a live browser demo | [Video](https://youtu.be/TVclkddlZLY), [live demo](https://blindzone.duckdns.org), [`video/`](video) |
+| **Honesty and review** | Independent AI code review, a review of the review, war-room verdicts, fix log, honest limits | [`docs/review/`](docs/review), [Honest limits](#honest-limits) |
+| **Run it yourself** | Open `BlindZone.esproj` in Lens Studio 5.23.2 (Preview: SPECS 27); `npm test`; `cd web && npm install && npm run dev` | [Run it](#run-it) |
 
 ## The problem
 
@@ -37,8 +71,6 @@ US forklift incidents killed **74 to 94 workers a year from 2011 to 2017** ([BLS
 NIOSH maps a vehicle's blind area with a team, a seated driver and a surveyed floor grid. A lab version uses lamps at the driver's eye point and traces their shadows. Either way, the result is a top-down diagram that the worker still has to imagine on the real machine.
 
 **BlindZone puts that diagram on the floor where your feet are, at real size, and lets you sit in the driver's seat.**
-
-Who it's for: new warehouse workers in their first week, and the safety trainers who induct them.
 
 ## How it works
 
@@ -104,6 +136,18 @@ The long blind areas on a counterbalance forklift are the **strips that fan out 
 - **One floor plane.** One pixel per 10 cm cell in a 120 × 120 procedural texture (nearest filtering, alpha blend) on a single quad 0.5 cm above the floor. Clear cells are transparent, which also suits the additive display.
 - **Driver's eyes.** A device-tracked camera can't be moved, so `WorldRoot` (floor, racks, forklift, zone) moves instead: the driver's eye lands on your head, facing along the forks. Reset re-anchors the world on your start point.
 
+### Tech stack
+
+| Layer | Technology |
+|---|---|
+| Platform | Snap Spectacles (SPECS), Lens Studio 5.23.2, SPECS Base Template |
+| Interaction and UI | Spectacles Interaction Kit (pinch), Spectacles UI Kit (control card) |
+| Agentic build | Devpost Learn skill pack (`plan-lens`), CLAD (ls-clad plugin) in Claude Code, Lens Studio MCP |
+| Testing | LEAF 3.0.0 (7 scenarios in the preview), Vitest (37 unit tests), GitHub Actions CI |
+| Engine | Pure TypeScript, no Lens APIs (`Assets/Scripts/core/`) |
+| Web demo | three.js 0.170, Vite 5.4, deployed at [blindzone.duckdns.org](https://blindzone.duckdns.org) |
+| Demo video | Remotion, real Lens Studio screen recordings, Gemini TTS narration (disclosed) |
+
 ## Honest limits
 
 | | Status |
@@ -152,14 +196,19 @@ cd web && npm install && npm run dev    # http://localhost:5178
 
 ```
 BlindZone.esproj          Lens Studio project
-Assets/Scripts/core/      the engine (shared)
-Assets/Scripts/           Lens components
-Assets/Scripts/Tests/     LEAF scenarios
-tests/                    engine unit tests (vitest)
-web/                      browser landing page + demo (Vite, three.js)
+Assets/Scripts/core/      the blind-area engine (pure TypeScript, shared)
+Assets/Scripts/           Lens components (controller, walk-in, driver's eyes, control card, stand-in)
+Assets/Scripts/Tests/     LEAF scenarios DC1–DC7
+tests/                    engine unit tests (Vitest)
+web/                      browser landing page + 4-chapter demo (Vite, three.js)
+video/                    the demo video project (Remotion) and its captions
 scripts/                  engine utilities (print-zone, stand-in generator, probes)
 devpost/                  the approved design brief (frozen; see errata)
-docs/                     build report, screenshots, evidence, reviews, video script
+docs/evidence/            LEAF run log, Lens Studio MCP tally
+docs/review/              code review, review of the review, council verdicts, fix log
+docs/brand/               logo, lockups, thumbnail
+docs/submission/          Devpost text and gallery
+docs/                     build report, screenshots, video script
 AGENTS.md, CLAUDE.md      instructions the coding agent worked from
 ```
 
