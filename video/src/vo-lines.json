@@ -22,7 +22,7 @@
     "id": "s04_title",
     "voice": "Charon",
     "style": "Calm narrator, a touch warmer, presenting a solution. Read exactly this text and nothing else.",
-    "spoken": "BlindZone paints that blind spot on the floor, at real size, around the real machine."
+    "spoken": "BlindZone paints that blind spot on the floor, at real size, around a full-size forklift."
   },
   {
     "id": "s05_zone",
@@ -35,7 +35,7 @@
     "voice": "Charon",
     "style": "Clear product narrator, measured pace. Read exactly this text and nothing else.",
     "spoken": "Behind it, sight lines run from the driver's eye to every ten-centimetre square of floor, at NIOSH's three target heights.",
-    "expect": "Behind it, sight lines run from the driver's eye to every 10 centimetre square of floor, at NIOSH's three target heights."
+    "expect": "Behind it, sight lines run from the driver's eye to every 10-centimetre square of floor, at NIOSH's three target heights."
   },
   {
     "id": "s07_surprise",
@@ -60,8 +60,8 @@
     "id": "s10_load",
     "voice": "Charon",
     "style": "Clear product narrator. Read exactly this text and nothing else.",
-    "spoken": "Add a load, and red grows from eighteen to twenty-four square metres. That's why O.S.H.A. says drive with the load trailing.",
-    "expect": "Add a load, and red grows from 18 to 24 square metres. That's why OSHA says drive with the load trailing."
+    "spoken": "Add a load, and red grows from eighteen to twenty-four square metres. When a load blocks the view, O.S.H.A. says: travel with it trailing.",
+    "expect": "Add a load, and red grows from 18 to 24 square metres. When a load blocks the view, OSHA says: travel with it trailing."
   },
   {
     "id": "s11_card",
@@ -80,8 +80,8 @@
     "id": "s13_proof",
     "voice": "Charon",
     "style": "Clear narrator, confident. Read exactly this text and nothing else.",
-    "spoken": "Every done criterion has a LEAF test. All seven pass in the preview, and thirty-seven unit tests check the geometry against closed-form shadows.",
-    "expect": "Every done criterion has a LEAF test. All seven pass in the preview, and 37 unit tests check the geometry against closed-form shadows."
+    "spoken": "Every done criterion has a LEAF test. All seven pass in the preview, and thirty-seven unit tests check the engine, including closed-form shadow checks.",
+    "expect": "Every done criterion has a LEAF test. All seven pass in the preview, and 37 unit tests check the engine, including closed-form shadow checks."
   },
   {
     "id": "s14_web",

@@ -66,7 +66,7 @@ export const Caption: React.FC<{ children: ReactNode; kicker?: string; delay?: n
 /** Small source / disclosure note, bottom-right. */
 export const Note: React.FC<{ children: ReactNode; delay?: number; dark?: boolean }> = ({ children, delay = 0, dark }) => {
   const p = useSpringIn(delay);
-  return <div style={{ position: "absolute", right: 72, bottom: 44, fontFamily: FONT, fontSize: 22, color: dark ? "rgba(255,255,255,0.75)" : C.faint, opacity: p, zIndex: 30 }}>{children}</div>;
+  return <div style={{ position: "absolute", right: 72, bottom: 44, fontFamily: FONT, fontSize: 25, color: dark ? "rgba(255,255,255,0.88)" : C.muted, opacity: p, zIndex: 30, ...(dark ? { background: "rgba(20,20,19,0.82)", padding: "8px 18px", borderRadius: 999 } : null) }}>{children}</div>;
 };
 
 /** Native digits for Indic on-screen numbers: mr(2026) → "२०२६". */

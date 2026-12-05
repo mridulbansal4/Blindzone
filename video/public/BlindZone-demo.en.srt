@@ -1,0 +1,216 @@
+1
+00:00:01,200 --> 00:00:03,950
+A forklift driver sits two metres up,
+
+2
+00:00:04,000 --> 00:00:05,324
+behind a steel mast.
+
+3
+00:00:05,374 --> 00:00:08,130
+Some of the floor around them, they simply
+
+4
+00:00:08,180 --> 00:00:09,494
+cannot see.
+
+5
+00:00:10,600 --> 00:00:15,190
+Between 2011 and 2017, forklifts killed
+
+6
+00:00:15,240 --> 00:00:19,806
+74 to 94 US workers every year.
+
+7
+00:00:21,533 --> 00:00:23,183
+New workers are told:
+
+8
+00:00:23,233 --> 00:00:25,803
+stay out of the blind spot.
+
+9
+00:00:25,853 --> 00:00:28,030
+Nobody shows them where it is.
+
+10
+00:00:29,933 --> 00:00:32,343
+BlindZone paints that blind spot on the
+
+11
+00:00:32,393 --> 00:00:35,043
+floor, at real size, around a full-size
+
+12
+00:00:35,093 --> 00:00:36,429
+forklift.
+
+13
+00:00:37,733 --> 00:00:40,783
+One pinch, and the floor lights up.
+
+14
+00:00:40,833 --> 00:00:43,443
+Red: a standing adult is hidden.
+
+15
+00:00:43,493 --> 00:00:45,663
+Amber: someone crouching.
+
+16
+00:00:45,713 --> 00:00:47,620
+Yellow: only the floor.
+
+17
+00:00:48,733 --> 00:00:50,743
+Behind it, sight lines run from the
+
+18
+00:00:50,793 --> 00:00:53,383
+driver's eye to every 10-centimetre square
+
+19
+00:00:53,433 --> 00:00:56,684
+of floor, at NIOSH's three target heights.
+
+20
+00:00:58,400 --> 00:01:00,350
+The surprise: the long blind areas aren't
+
+21
+00:01:00,400 --> 00:01:02,590
+behind the counterweight.
+
+22
+00:01:02,640 --> 00:01:04,170
+They're strips fanning out from the mast
+
+23
+00:01:04,220 --> 00:01:06,061
+and the guard posts.
+
+24
+00:01:07,367 --> 00:01:10,277
+Walk into one, and a chime plays once.
+
+25
+00:01:10,327 --> 00:01:12,037
+The floor ahead says:
+
+26
+00:01:12,087 --> 00:01:14,557
+Driver can't see you here, 3.2 metres in
+
+27
+00:01:14,607 --> 00:01:16,434
+front of the forks.
+
+28
+00:01:17,767 --> 00:01:19,297
+Then pinch Driver's eyes.
+
+29
+00:01:19,347 --> 00:01:21,517
+You're in the seat, and the spot you just
+
+30
+00:01:21,567 --> 00:01:24,363
+stood on is hidden behind the mast.
+
+31
+00:01:25,667 --> 00:01:27,577
+Add a load, and red grows from
+
+32
+00:01:27,627 --> 00:01:28,957
+18 to 24 square metres.
+
+33
+00:01:29,007 --> 00:01:31,857
+When a load blocks the view, OSHA says:
+
+34
+00:01:31,907 --> 00:01:34,147
+travel with it trailing.
+
+35
+00:01:35,867 --> 00:01:37,597
+The controls stay out of your way, dimmed
+
+36
+00:01:37,647 --> 00:01:39,797
+until you look down at them, so your eyes
+
+37
+00:01:39,847 --> 00:01:41,180
+stay on the floor.
+
+38
+00:01:42,300 --> 00:01:44,330
+It was planned first, the design brief
+
+39
+00:01:44,380 --> 00:01:46,870
+committed before any code, then built by a
+
+40
+00:01:46,920 --> 00:01:49,490
+coding agent through CLAD and the Lens
+
+41
+00:01:49,540 --> 00:01:50,705
+Studio MCP.
+
+42
+00:01:52,233 --> 00:01:54,803
+Every done criterion has a LEAF test.
+
+43
+00:01:54,853 --> 00:01:57,343
+All seven pass in the preview, and 37 unit
+
+44
+00:01:57,393 --> 00:01:59,143
+tests check the engine, including
+
+45
+00:01:59,193 --> 00:02:01,524
+closed-form shadow checks.
+
+46
+00:02:03,233 --> 00:02:05,963
+The same engine runs in a browser too, so
+
+47
+00:02:06,013 --> 00:02:08,043
+anyone can walk into the red without
+
+48
+00:02:08,093 --> 00:02:09,100
+glasses.
+
+49
+00:02:10,833 --> 00:02:13,243
+What's proven: the logic.
+
+50
+00:02:13,293 --> 00:02:16,803
+What isn't: how it feels on real glasses,
+
+51
+00:02:16,853 --> 00:02:19,583
+on a real machine. And it never says a
+
+52
+00:02:19,633 --> 00:02:21,128
+spot is safe.
+
+53
+00:02:23,233 --> 00:02:25,443
+BlindZone. See where the driver can't,
+
+54
+00:02:25,493 --> 00:02:28,136
+before you're standing in it.
+

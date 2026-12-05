@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { lerp, rise, useSpringIn } from "../anim";
+import { AbsoluteFill, interpolate, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { EASE_IO, lerp, rise, useSpringIn } from "../anim";
 import { Broll, Scrim } from "../components/Broll";
-import { LensPanel, Tag, Terminal, WebClip } from "../components/Panels";
+import { LensPanel, LensVideo, Tag, Terminal, WebClip } from "../components/Panels";
 import { CHROME, Window } from "../components/Window";
 import { cue, type SceneProps } from "../timeline";
+import { CLIP, clipFrame, FROM, LENS, LFROM } from "../clips";
+import { Lockup } from "../components/Logo";
 import { C, FONT, MONO, SHADOW_MD } from "../theme";
 import { Caption, Kicker, Note, Sub, Title } from "../ui";
 import voiceover from "../voiceover.json";
@@ -55,6 +57,7 @@ export const S02Stat: React.FC<SceneProps> = ({ lead }) => {
   const pDash = useSpringIn(t94 - 8);
   return (
     <AbsoluteFill style={{ background: "#121211" }}>
+      <Broll src="hook" dur={600} push={[1.15, 1.2]} dim={0.78} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 55% at 50% 52%, rgba(207,69,0,0.20), transparent 70%)" }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 28 }}>
         <div style={{ display: "flex", justifyContent: "center" }}><Kicker dark delay={at("s02_stat", lead, "2011")}>United States · 2011 to 2017</Kicker></div>
@@ -87,37 +90,73 @@ export const S03Gap: React.FC<SceneProps> = ({ duration, lead }) => {
 
 // ---------- 4. Title ----------
 export const S04Title: React.FC<SceneProps> = ({ lead }) => {
-  const p = useSpringIn(lead - 6);
+  const f = useCurrentFrame();
+  const p = lerp(f, [lead - 12, lead + 42], [0, 1], (t) => t);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 34 }}>
-      <div style={{ ...rise(p, 40, 14), transform: `scale(${0.94 + 0.06 * p}) translateY(${(1 - p) * 30}px)` }}>
-        <Logo size={176} />
-      </div>
-      <Sub delay={lead + 16} size={46} color={C.muted} align="center">A Lens for Snap SPECS</Sub>
-      <div style={{ display: "flex", gap: 18, marginTop: 10 }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 36 }}>
+      <Lockup size={150} p={p} />
+      <Sub delay={lead + 30} size={46} color={C.muted} align="center">A Lens for Snap SPECS</Sub>
+      <div style={{ display: "flex", gap: 18, marginTop: 6 }}>
         <Tag delay={at("s04_title", lead, "floor")}>On the floor</Tag>
         <Tag delay={at("s04_title", lead, "real")}>At real size</Tag>
-        <Tag delay={at("s04_title", lead, "around")}>Around the real machine</Tag>
+        <Tag delay={at("s04_title", lead, "around")}>Around a full-size forklift</Tag>
       </div>
     </AbsoluteFill>
   );
 };
 
-// ---------- 5. The zone (Lens) ----------
-export const S05Zone: React.FC<SceneProps> = ({ duration, lead }) => (
-  <AbsoluteFill>
-    <div style={{ position: "absolute", left: 140, top: 110 }}>
-      <LensPanel src="lensc-01-zone" dur={duration} push={[1.0, 1.1]} origin="55% 55%" />
+/** A small label pinned on a Lens recording (coordinates inside the panel's video area). */
+const Pin: React.FC<{ x: number; y: number; text: string; delay: number }> = ({ x, y, text, delay }) => {
+  const p = useSpringIn(delay);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, opacity: p, zIndex: 5 }}>
+      <span style={{ width: 14, height: 14, borderRadius: 7, background: C.cyan, boxShadow: "0 0 0 5px rgba(43,184,201,0.35)" }} />
+      <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 22, color: "#fff", background: "rgba(20,20,19,0.85)", padding: "5px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>{text}</span>
     </div>
-    <Column left={1010} width={800}>
+  );
+};
+
+// ---------- 5. The zone (real Lens Studio screen recording; opens on the whole editor) ----------
+const WebInset: React.FC<{ src: string; from: number; dur: number; delay: number; label: string; top?: number; width?: number }> = ({ src, from, dur, delay, label, top = 420, width = 840 }) => {
+  const p = useSpringIn(delay);
+  const W = width, H = Math.round((W * 1080) / 1920);
+  return (
+    <div style={{ position: "absolute", left: 720, top, ...rise(p, 30, 6) }}>
+      <Window width={W} height={H + CHROME} url="BlindZone web demo · same engine">
+        <WebClip src={src} from={from} dur={dur} push={[1, 1.03]} />
+      </Window>
+      <div style={{ marginTop: 14 }}><Tag delay={delay + 6}>{label}</Tag></div>
+    </div>
+  );
+};
+const EditorIntro: React.FC<{ end: number }> = ({ end }) => {
+  const f = useCurrentFrame();
+  const z = lerp(f, [end - 30, end], [1, 2.6], EASE_IO);
+  const gone = lerp(f, [end - 8, end + 4], [0, 1]);
+  return (
+    <AbsoluteFill style={{ opacity: 1 - gone, background: "#1b1b1b", zIndex: 30 }}>
+      <AbsoluteFill style={{ transformOrigin: "1670px 600px", transform: `scale(${z})` }}>
+        <OffthreadVideo src={staticFile(`live/${LENS.full.src}.mp4`)} muted style={{ width: 1920, height: 1136, marginTop: -28 }} />
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 60, top: 980 }}><Tag dark>Screen recording · BlindZone running in Lens Studio 5.23.2 · Preview: SPECS 27</Tag></div>
+    </AbsoluteFill>
+  );
+};
+export const S05Zone: React.FC<SceneProps> = ({ lead }) => (
+  <AbsoluteFill>
+    <div style={{ position: "absolute", left: 130, top: 40 }}>
+      <LensVideo height={1000} src={LENS.overview.src} delay={0} />
+    </div>
+    <Column left={720} width={1080}>
       <Kicker delay={at("s05_zone", lead, "pinch")}>One pinch</Kicker>
-      <Title lines={["The floor", "*lights* *up.*"]} delay={at("s05_zone", lead, "floor")} size={96} weight={800} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 10 }}>
+      <Title lines={["The floor *lights* *up.*"]} delay={at("s05_zone", lead, "floor")} size={92} weight={800} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 10, width: 820 }}>
         <Chip color={C.red} label="Red" text="a standing adult is hidden" delay={at("s05_zone", lead, "red")} />
         <Chip color={C.amber} label="Amber" text="someone crouching" delay={at("s05_zone", lead, "amber")} />
         <Chip color={C.yellow} label="Yellow" text="only the floor" delay={at("s05_zone", lead, "yellow")} />
       </div>
     </Column>
+    <EditorIntro end={Math.max(84, at("s05_zone", lead, "red") - 2)} />
   </AbsoluteFill>
 );
 
@@ -219,49 +258,78 @@ export const S06Engine: React.FC<SceneProps> = ({ lead }) => {
   );
 };
 
-// ---------- 7. The surprise (web demo overview, same engine) ----------
+// ---------- 7. The surprise (web demo, same engine; the cursor orbits) ----------
+const TopShade: React.FC<{ h?: number }> = ({ h = 44 }) => <AbsoluteFill style={{ background: `linear-gradient(to bottom, rgba(20,20,19,0.82) 0%, rgba(20,20,19,0.5) ${h / 2}%, rgba(20,20,19,0) ${h}%)` }} />;
+const TextCard: React.FC<{ children: ReactNode; delay: number }> = ({ children, delay }) => {
+  const p = useSpringIn(delay - 6);
+  return <div style={{ position: "absolute", left: 80, top: 70, padding: "26px 34px 30px", borderRadius: 26, background: "rgba(20,20,19,0.78)", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", display: "flex", flexDirection: "column", gap: 14, opacity: p }}>{children}</div>;
+};
+/** Ring that pulses around the web demo's walk-in warning (top centre of the 1920x1080 capture). */
+const Callout: React.FC<{ at: number; label: string }> = ({ at: t, label }) => {
+  const f = useCurrentFrame();
+  const k = lerp(f, [t, t + 14], [0, 1]);
+  const pulse = 1 + 0.04 * Math.sin((f - t) / 4) * (f > t ? 1 : 0);
+  return (
+    <div style={{ position: "absolute", left: 812, top: 8, width: 296, height: 92, borderRadius: 50, border: `4px solid ${C.red}`, boxShadow: `0 0 0 ${10 * k}px rgba(255,59,47,0.25)`, opacity: k, transform: `scale(${(1.15 - 0.15 * k) * pulse})` }}>
+      <div style={{ position: "absolute", top: 104, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", fontFamily: FONT, fontWeight: 800, fontSize: 26, color: "#fff", background: C.red, padding: "6px 16px", borderRadius: 999 }}>{label}</div>
+    </div>
+  );
+};
+const WebBadge: React.FC<{ delay: number }> = ({ delay }) => <div style={{ position: "absolute", right: 70, top: 86 }}><Tag dark delay={delay}>Web demo · same engine as the Lens</Tag></div>;
+/** A small real Lens Studio still beside the web footage, so every beat shows the Lens too. */
+const LensInset: React.FC<{ src: string; label: string; delay: number; dur: number; top?: number; origin?: string; push?: [number, number] }> = ({ src, label, delay, dur, top = 190, origin, push = [1.02, 1.1] }) => (
+  <div style={{ position: "absolute", right: 60, top }}>
+    <LensPanel src={src} height={470} dur={dur} push={push} origin={origin} label={label} delay={delay} />
+  </div>
+);
 export const S07Surprise: React.FC<SceneProps> = ({ duration, lead }) => (
   <AbsoluteFill>
-    <WebClip src="web-ch1" from={1.2} dur={duration} push={[1.06, 1.12]} origin="50% 30%" />
-    <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(20,20,19,0.82) 0%, rgba(20,20,19,0.55) 22%, rgba(20,20,19,0) 42%)" }} />
-    <div style={{ position: "absolute", left: 100, top: 80, display: "flex", flexDirection: "column", gap: 18 }}>
+    <WebClip src={CLIP.orbit.src} from={FROM.s07} dur={duration} push={[1.04, 1.1]} origin="50% 35%" />
+    <TextCard delay={lead}>
       <Kicker dark delay={lead}>The surprise</Kicker>
       <Title lines={["Not behind the counterweight:"]} delay={at("s07_surprise", lead, "long")} size={58} color="#fff" weight={700} stagger={3} />
       <Title lines={["*strips* fanning out from the mast"]} delay={at("s07_surprise", lead, "strips")} size={58} color="#fff" weight={800} stagger={3} accent={`linear-gradient(90deg, ${C.red}, ${C.accent})`} />
-    </div>
-    <div style={{ position: "absolute", right: 70, top: 86 }}><Tag dark delay={lead + 6}>Web demo · same engine as the Lens</Tag></div>
+    </TextCard>
+    <WebBadge delay={lead + 6} />
+    <div style={{ position: "absolute", right: 70, top: 150 }}><Tag dark delay={lead + 30} style={{ fontSize: 22, fontWeight: 600 }}>One fixed eye point: strips behind thin guard posts are an upper bound</Tag></div>
   </AbsoluteFill>
 );
 
-// ---------- 8. Walk in (Lens) ----------
+// ---------- 8. Walk in (Lens screen recording: a real walk onto the marked spot; web inset) ----------
 export const S08Walkin: React.FC<SceneProps> = ({ duration, lead }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 140, top: 110 }}>
-      <LensPanel src="lensc-02-walk-in-label" dur={duration} push={[1.0, 1.14]} origin="50% 78%" />
+    <div style={{ position: "absolute", left: 130, top: 40 }}>
+      <LensVideo height={1000} src={LENS.walk.src} from={LFROM.s08} />
     </div>
-    <Column left={1010} width={800}>
+    <div style={{ position: "absolute", left: 720, top: 110, display: "flex", flexDirection: "column", gap: 16 }}>
       <Kicker delay={lead}>Walk in</Kicker>
-      <Title lines={["A chime plays", "*once.*"]} delay={at("s08_walkin", lead, "chime")} size={96} weight={800} />
-      <Sub delay={at("s08_walkin", lead, "floor")} size={38} width={760}>The warning is written on the floor ahead of you, with where you stand.</Sub>
-    </Column>
+      <Title lines={["A chime plays *once.*"]} delay={at("s08_walkin", lead, "chime")} size={80} weight={800} stagger={3} />
+      <Sub delay={at("s08_walkin", lead, "floor")} size={29} width={1160}>On the floor ahead: <b style={{ color: C.ink }}>“Driver can't see you here · 3.2 m in front of the forks”</b></Sub>
+      <Sub delay={at("s08_walkin", lead, "floor") + 10} size={23} color={C.muted} width={1000}>The narrow Preview panel crops the label's left edge.</Sub>
+    </div>
+    <WebInset src={CLIP.walk.src} from={FROM.s08} dur={duration} delay={lead + 10} label="Same walk in the web demo (W A S D)" />
   </AbsoluteFill>
 );
 
-// ---------- 9. Driver's eyes (Lens) ----------
+// ---------- 9. Driver's eyes (Lens screen recording; web inset) ----------
 export const S09Driver: React.FC<SceneProps> = ({ duration, lead }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 140, top: 110 }}>
-      <LensPanel src="lensc-03-drivers-eyes" dur={duration} push={[1.0, 1.1]} origin="50% 60%" />
+    <div style={{ position: "absolute", left: 130, top: 40 }}>
+      <LensVideo height={1000} src={LENS.driver.src} from={LFROM.s09}>
+        <Pin x={200} y={330} delay={at("s09_driver", lead, "seat")} text="mast" />
+        <Pin x={200} y={700} delay={at("s09_driver", lead, "hidden")} text="your spot is behind it" />
+      </LensVideo>
     </div>
-    <Column left={1010} width={820}>
+    <div style={{ position: "absolute", left: 720, top: 110, display: "flex", flexDirection: "column", gap: 14 }}>
       <Kicker delay={at("s09_driver", lead, "pinch")}>Driver's eyes</Kicker>
-      <Title lines={["You're in the seat."]} delay={at("s09_driver", lead, "seat")} size={84} weight={800} />
-      <Title lines={["The spot you stood on", "is *hidden* behind the mast."]} delay={at("s09_driver", lead, "hidden")} size={52} weight={600} color={C.muted} stagger={3} />
-    </Column>
+      <Title lines={["You're in the seat."]} delay={at("s09_driver", lead, "seat")} size={80} weight={800} stagger={3} />
+      <Title lines={["The spot you stood on is *hidden* behind the mast."]} delay={at("s09_driver", lead, "hidden")} size={40} weight={600} color={C.muted} stagger={2} />
+    </div>
+    <WebInset src={CLIP.driver.src} from={FROM.s09} dur={duration} delay={lead + 10} label="Web demo: drag to look, set the eye height" />
   </AbsoluteFill>
 );
 
-// ---------- 10. Load (Lens) ----------
+// ---------- 10. Load (Lens screen recording; numbers from the engine) ----------
 export const S10Load: React.FC<SceneProps> = ({ duration, lead }) => {
   const f = useCurrentFrame();
   const t18 = at("s10_load", lead, "18");
@@ -271,20 +339,23 @@ export const S10Load: React.FC<SceneProps> = ({ duration, lead }) => {
   const pB = useSpringIn(t24 - 6);
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 140, top: 110 }}>
-        <LensPanel src="lensc-04-load-on-forks" dur={duration} push={[1.0, 1.1]} origin="40% 55%" />
+      <div style={{ position: "absolute", left: 130, top: 40 }}>
+        <LensVideo height={1000} src={LENS.load.src} from={LFROM.s10}>
+          <Pin x={130} y={390} delay={at("s10_load", lead, "load") + 12} text="pallet load on the forks" />
+        </LensVideo>
       </div>
-      <Column left={1010} width={820}>
+      <div style={{ position: "absolute", left: 720, top: 110, display: "flex", flexDirection: "column", gap: 12 }}>
         <Kicker delay={lead}>Load on the forks</Kicker>
-        <div style={{ fontFamily: FONT, fontSize: 32, fontWeight: 600, color: C.muted, opacity: pA }}>Red area inside the 12 m zone</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 26, fontFamily: FONT, fontWeight: 800, color: C.ink, lineHeight: 1 }}>
-          <span style={{ fontSize: 120, ...rise(pA, 30, 8) }}>18.1</span>
-          <span style={{ fontSize: 80, color: C.brand, opacity: pB }}>→</span>
-          <span style={{ fontSize: 120, color: C.red, opacity: pB }}>{v.toFixed(1)}</span>
-          <span style={{ fontSize: 56, color: C.muted, opacity: pB }}>m²</span>
+        <div style={{ fontFamily: FONT, fontSize: 30, fontWeight: 700, color: C.muted, opacity: pA }}>Red inside the 12 m zone</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 22, fontFamily: FONT, fontWeight: 800, color: C.ink, lineHeight: 1 }}>
+          <span style={{ fontSize: 104, ...rise(pA, 30, 8) }}>18.1</span>
+          <span style={{ fontSize: 70, color: C.brand, opacity: pB }}>→</span>
+          <span style={{ fontSize: 104, color: C.red, opacity: pB }}>{v.toFixed(1)}</span>
+          <span style={{ fontSize: 50, color: C.muted, opacity: pB }}>m²</span>
         </div>
-        <Sub delay={at("s10_load", lead, "osha")} size={36} width={780}>That's why OSHA says: travel with the load <b style={{ color: C.ink }}>trailing</b>.</Sub>
-      </Column>
+        <Sub delay={at("s10_load", lead, "osha")} size={32} width={1000}>If the load blocks the forward view, OSHA says: travel with it <b style={{ color: C.ink }}>trailing</b>.</Sub>
+      </div>
+      <WebInset src={CLIP.load.src} from={FROM.s10} dur={duration} delay={lead + 10} label="Web demo: the load toggle" top={470} width={760} />
       <Note delay={at("s10_load", lead, "osha")}>OSHA 29 CFR 1910.178(n)(4) · areas from the BlindZone engine</Note>
     </AbsoluteFill>
   );
@@ -333,7 +404,25 @@ const Step: React.FC<{ n: string; title: string; text: string; delay: number }> 
 };
 export const S12Build: React.FC<SceneProps> = ({ lead }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 100, top: 300 }}>
+    <div style={{ position: "absolute", left: 100, top: 560 }}>
+      <Terminal
+        title="build session · Lens Studio MCP calls (to the last build commit)"
+        width={1180}
+        height={420}
+        size={22}
+        start={at("s12_build", lead, "claude") - 6}
+        every={3}
+        lines={[
+          { text: <><span style={{ color: "#f3b25b" }}>153</span>  Lens Studio MCP calls by the coding agent</>, color: "#fff", hi: at("s12_build", lead, "lens") },
+          { text: "run_leaf_scenario 25 · VirtualScene 22 · RecompileTypeScript 17" },
+          { text: "PreviewPanel 15 · MovePreviewCamera 14 · ExecuteEditorCode 12" },
+          { text: "scene-graphql 8 · RunAndCollectLogs 8 · …" },
+          { text: <><span style={{ color: "#f3b25b" }}>CLAD skills</span>  lens-studio-router · scene-construction · specs-build-ui</> },
+          { text: "            build-sfx · specs-leaf-write-scenarios · specs-leaf-run-in-preview" },
+        ]}
+      />
+    </div>
+    <div style={{ position: "absolute", left: 100, top: 70 }}>
       <Terminal
         title="git log --oneline --reverse"
         width={1180}
@@ -409,20 +498,14 @@ export const S13Proof: React.FC<SceneProps> = ({ lead }) => {
   );
 };
 
-// ---------- 14. Web demo ----------
+// ---------- 14. Web demo (the cursor clicks "Try the demo") ----------
 export const S14Web: React.FC<SceneProps> = ({ duration, lead }) => {
-  const f = useCurrentFrame();
-  const sw = at("s14_web", lead, "anyone") - 6;
-  const k = interpolate(f, [sw, sw + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const W = 1440, H = Math.round((W * 1080) / 1920);
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <div style={{ marginTop: 70 }}>
         <Window width={W} height={H + CHROME} url="localhost · BlindZone web demo">
-          <WebClip src="web-hero" from={3} dur={duration} push={[1, 1.02]} />
-          <div style={{ position: "absolute", inset: 0, opacity: k }}>
-            <WebClip src="web-ch2" from={0.2} dur={duration} push={[1, 1.03]} />
-          </div>
+          <WebClip src={CLIP.land.src} from={FROM.s14} dur={duration} push={[1, 1.03]} />
         </Window>
       </div>
       <div style={{ position: "absolute", left: 140, bottom: 70 }}><Tag delay={lead + 4}>Same engine, in the browser · no glasses needed</Tag></div>
@@ -447,13 +530,14 @@ export const S15Honest: React.FC<SceneProps> = ({ lead }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 56 }}>
       <div style={{ display: "flex", gap: 44 }}>
-        <Col delay={at("s15_honest", lead, "proven")} mark="✓" color={C.green} head="Proven: the logic" text="7 of 7 LEAF scenarios and 37 unit tests against closed-form shadows." />
+        <Col delay={at("s15_honest", lead, "proven")} mark="✓" color={C.green} head="Proven: the logic" text="7 of 7 LEAF scenarios and 37 unit tests, including closed-form shadow checks." />
         <Col delay={at("s15_honest", lead, "isn")} mark="?" color={C.amber} head="Not yet: the feel" text="How it works on real glasses, around a real machine." />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT, fontSize: 46, fontWeight: 700, color: C.ink, ...rise(p, 24, 6) }}>
         <span style={{ width: 22, height: 22, borderRadius: 6, background: C.red }} />
         It never says a spot is safe.
       </div>
+      <Sub delay={never + 12} size={34} color={C.muted} align="center">Meant for training around a parked forklift.</Sub>
     </AbsoluteFill>
   );
 };
@@ -463,27 +547,28 @@ export const S16Close: React.FC<SceneProps> = ({ duration, lead }) => {
   const f = useCurrentFrame();
   const end = voEnd("s16_close", lead) + 14;
   const card = lerp(f, [end, end + 22], [0, 1]);
-  const pName = useSpringIn(lead - 4);
+  const pName = lerp(f, [lead - 14, lead + 34], [0, 1], (t) => t);
   const pLine = useSpringIn(at("s16_close", lead, "see"));
-  const pCard = useSpringIn(end + 6);
-  const pMeta = useSpringIn(end + 18);
+  const pCard = lerp(f, [end + 2, end + 50], [0, 1], (t) => t);
+  const pMeta = useSpringIn(end + 30);
   return (
     <AbsoluteFill>
       <Broll src="close" dur={duration} push={[1.14, 1.03]} dim={0.25} />
       <Scrim strength={0.6} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 30, opacity: 1 - card }}>
-        <div style={rise(pName, 30, 10)}><Logo size={150} color="#fff" /></div>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 55% 40% at 50% 50%, rgba(12,12,11,0.62), transparent 75%)", opacity: 1 - card }} />
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: 34, opacity: 1 - card }}>
+        <Lockup size={130} p={pName} color="#fff" />
         <div style={{ fontFamily: FONT, fontSize: 52, fontWeight: 600, color: "rgba(255,255,255,0.92)", textShadow: "0 4px 30px rgba(0,0,0,0.5)", ...rise(pLine, 24, 8) }}>See where the driver can't, before you're standing in it.</div>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: C.canvas, opacity: card, alignItems: "center", justifyContent: "center", gap: 30 }}>
-        <div style={rise(pCard, 30, 10)}><Logo size={140} /></div>
-        <div style={{ fontFamily: FONT, fontSize: 46, fontWeight: 600, color: C.muted, ...rise(pCard, 20, 6) }}>See where the driver can't, before you're standing in it.</div>
+        <Lockup size={130} p={pCard} />
+        <div style={{ fontFamily: FONT, fontSize: 46, fontWeight: 600, color: C.muted, opacity: pMeta }}>See where the driver can't, before you're standing in it.</div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, marginTop: 30, fontFamily: FONT, ...rise(pMeta, 16, 4) }}>
           <div style={{ fontSize: 32, fontWeight: 700, color: C.ink }}>Built for Learn AR with SPECS · Devpost × Snap</div>
           <div style={{ fontFamily: MONO, fontSize: 30, color: C.brand }}>github.com/mridulbansal4/Blindzone</div>
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center", fontFamily: FONT, fontSize: 22, color: C.faint, opacity: card * pMeta }}>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center", fontFamily: FONT, fontSize: 22, color: C.muted, opacity: card * pMeta }}>
         Warehouse shots are AI-generated stills (Gemini). Lens and web footage are real captures. Voice: Gemini TTS.
       </div>
     </AbsoluteFill>

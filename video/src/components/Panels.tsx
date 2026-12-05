@@ -5,8 +5,8 @@ import { C, FONT, MONO, SHADOW_LG } from "../theme";
 
 /** A real Lens Studio preview still (public/live/lensc-*.png, 1392x1455) in a dark panel, with a slow push. */
 export const LensPanel: React.FC<{
-  src: string; height?: number; dur: number; push?: [number, number]; origin?: string; label?: string; delay?: number; style?: CSSProperties; children?: ReactNode; fade?: { src: string; at: number };
-}> = ({ src, height = 860, dur, push = [1.0, 1.08], origin = "50% 50%", label = "Lens Studio preview · SPECS", delay = 0, style, children, fade }) => {
+  src: string; height?: number; dur: number; push?: [number, number]; origin?: string; label?: string; delay?: number; style?: CSSProperties; children?: ReactNode; fade?: { src: string; at: number }; imgStyle?: CSSProperties;
+}> = ({ src, height = 860, dur, push = [1.0, 1.08], origin = "50% 50%", label = "Lens Studio preview · SPECS", delay = 0, style, children, fade, imgStyle }) => {
   const f = useCurrentFrame();
   const p = useSpringIn(delay);
   const z = lerp(f, [0, dur], push, (t) => t);
@@ -21,7 +21,7 @@ export const LensPanel: React.FC<{
         {label}
       </div>
       <div style={{ position: "relative", width: iw, height: ih, overflow: "hidden" }}>
-        <Img src={staticFile(`live/${src}.png`)} style={{ position: "absolute", inset: 0, width: iw, height: ih, objectFit: "cover", transform: `scale(${z})`, transformOrigin: origin }} />
+        <Img src={staticFile(`live/${src}.png`)} style={{ position: "absolute", inset: 0, width: iw, height: ih, objectFit: "cover", transform: `scale(${z})`, transformOrigin: origin, ...imgStyle }} />
         {fade && <Img src={staticFile(`live/${fade.src}.png`)} style={{ position: "absolute", inset: 0, width: iw, height: ih, objectFit: "cover", transform: `scale(${z})`, transformOrigin: origin, opacity: fadeK }} />}
         {children}
       </div>
@@ -75,6 +75,26 @@ export const Tag: React.FC<{ children: ReactNode; delay?: number; dark?: boolean
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "10px 22px 12px", borderRadius: 999, background: dark ? "rgba(20,20,19,0.72)" : "rgba(255,255,255,0.94)", boxShadow: dark ? "0 0 0 1px rgba(255,255,255,0.18)" : `0 0 0 1px ${C.border}`, fontFamily: FONT, fontSize: 26, fontWeight: 600, color: dark ? "#fff" : C.ink, whiteSpace: "nowrap", ...rise(p, 16, 4), ...style }}>
       {children}
+    </div>
+  );
+};
+
+/** A real screen recording of the Lens Studio Preview panel (public/live/lsv-*.mp4, 984x2020), framed and labelled. */
+export const LensVideo: React.FC<{ src: string; from?: number; height?: number; delay?: number; label?: string; style?: CSSProperties; children?: ReactNode }> = ({ src, from = 0, height = 880, delay = 0, label = "Lens Studio preview · screen recording", style, children }) => {
+  const p = useSpringIn(delay);
+  const bar = 46;
+  const vh = height - bar;
+  const vw = Math.round((vh * 984) / 2020);
+  return (
+    <div style={{ width: vw, height, borderRadius: 24, background: "#1c1c1b", boxShadow: SHADOW_LG, overflow: "hidden", display: "flex", flexDirection: "column", ...rise(p, 30, 6), ...style }}>
+      <div style={{ height: bar, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontFamily: FONT, fontSize: 19, fontWeight: 700, color: "rgba(255,255,255,0.8)", whiteSpace: "nowrap" }}>
+        <span style={{ width: 10, height: 10, borderRadius: 5, background: C.red, boxShadow: "0 0 0 4px rgba(255,59,47,0.22)" }} />
+        {label}
+      </div>
+      <div style={{ position: "relative", width: vw, height: vh, overflow: "hidden" }}>
+        <OffthreadVideo src={staticFile(`live/${src}.mp4`)} muted trimBefore={Math.round(from * 30)} style={{ width: vw, height: vh, objectFit: "cover", display: "block" }} />
+        {children}
+      </div>
     </div>
   );
 };

@@ -1,0 +1,52 @@
+{
+ "web-land": [
+  {
+   "type": "click",
+   "t": 3.56
+  }
+ ],
+ "web-orbit": [
+  {
+   "type": "drag",
+   "t": 1.81
+  }
+ ],
+ "web-walk": [
+  {
+   "type": "out",
+   "t": 1.22
+  },
+  {
+   "type": "in",
+   "t": 3.37
+  }
+ ],
+ "web-driver": [
+  {
+   "type": "click",
+   "t": 1.61
+  },
+  {
+   "type": "drag",
+   "t": 3.98
+  },
+  {
+   "type": "slider",
+   "t": 14.11
+  }
+ ],
+ "web-load": [
+  {
+   "type": "chapter",
+   "t": 1.58
+  },
+  {
+   "type": "off",
+   "t": 6.23
+  },
+  {
+   "type": "on",
+   "t": 8.46
+  }
+ ]
+}

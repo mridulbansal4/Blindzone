@@ -1,6 +1,7 @@
 import { Audio } from "@remotion/media";
 import { interpolate, Sequence, staticFile } from "remotion";
 import { cue, scene, TIMELINE, TOTAL_FRAMES, type SceneId } from "./timeline";
+import { CLIP, clipFrame, FROM, LENS, LFROM } from "./clips";
 
 // Bed level between lines, ducked level under narration, ramp frames. Voice lands ~10 dB over the bed.
 const BED = 0.4;
@@ -23,9 +24,13 @@ const SFX: Sfx[] = [
   { scene: "s05_zone", f: ["amber"], src: "ui/switch-click-quick", volume: 0.1, note: "amber chip" },
   { scene: "s05_zone", f: ["yellow"], src: "ui/switch-click-quick", volume: 0.09, note: "yellow chip" },
   { scene: "s06_engine", f: ["three"], src: "text/typewriter-hit-soft", volume: 0.12, note: "three heights" },
-  { scene: "s08_walkin", f: ["chime"], src: "ui/zone-chime", volume: 0.42, len: 50, note: "the Lens's own walk-in chime" },
-  { scene: "s09_driver", f: ["pinch"], src: "ui/switch-tap", volume: 0.22, note: "pinch: driver's eyes" },
-  { scene: "s10_load", f: ["load"], src: "impact/hit-weak", volume: 0.28, note: "load lands on the forks" },
+  { scene: "s08_walkin", f: clipFrame(LENS.walk.pop, LFROM.s08), src: "ui/zone-chime", volume: 0.42, len: 50, note: "the Lens's own walk-in chime" },
+  { scene: "s07_surprise", f: clipFrame(CLIP.orbit.drag, FROM.s07), src: "ui/switch-tap", volume: 0.12, note: "cursor grabs the scene" },
+  { scene: "s09_driver", f: clipFrame(LENS.driver.swap - 0.15, LFROM.s09), src: "ui/switch-tap", volume: 0.24, note: "pinch: Driver's eyes (Lens view swaps)" },
+  { scene: "s10_load", f: clipFrame(LENS.load.lands - 0.15, LFROM.s10), src: "ui/switch-tap", volume: 0.22, note: "pinch: Load on forks" },
+  { scene: "s10_load", f: clipFrame(LENS.load.lands, LFROM.s10), src: "impact/hit-weak", volume: 0.28, note: "load lands on the forks (Lens)" },
+  { scene: "s14_web", f: clipFrame(CLIP.land.click, FROM.s14), src: "ui/switch-tap", volume: 0.24, note: "click: Try the demo" },
+  { scene: "s14_web", f: clipFrame(CLIP.land.open, FROM.s14), src: "transition/air-woosh-quick", volume: 0.14, note: "demo opens" },
   { scene: "s12_build", f: 14, src: "text/typewriter-hit-soft", volume: 0.1, note: "git log appears" },
   { scene: "s13_proof", f: ["seven"], src: "ui/switch-light", volume: 0.2, note: "7/7 passed" },
   { scene: "s13_proof", f: ["37"], src: "ui/switch-click-quick", volume: 0.16, note: "37 passed" },
